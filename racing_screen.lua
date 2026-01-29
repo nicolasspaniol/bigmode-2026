@@ -1,14 +1,18 @@
 local vector = require "vector.vector"
 local Map = require "map"
 
+-- Variáveis locais
+
 local mod = {}
 
 local camera = {
   pos = vector(410, 450),
   zoom = 1
 }
-
 local currentMap
+local world = love.physics.newWorld(0, 0, true)
+
+-- Métodos
 
 function mod.load()
   currentMap = Map.load("mapa1.json")
