@@ -1,6 +1,6 @@
 local json = require "json.json"
 
-Map = {}
+local Map = {}
 
 function Map:draw()
   love.graphics.draw(self.texture, 0, 0)
