@@ -1,3 +1,6 @@
 [submodule "vector"]
 	path = vector
 	url = git@github.com:automattf/vector.lua.git
+[submodule "json"]
+	path = json
+	url = git@github.com:rxi/json.lua.git
