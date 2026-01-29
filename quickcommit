@@ -5,3 +5,4 @@ else
     msg="$(date '+%Y-%m-%d %H:%M:%S')"
 fi
 git commit -m "$msg"
+git push
