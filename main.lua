@@ -1,2 +1,2 @@
--- require "game"
-require "map_editor"
+require "game"
+-- require "map_editor"
