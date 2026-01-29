@@ -1,10 +1,15 @@
 local vector = require("vectorlua.vector")
 
+local camera = {
+    pos = vector(0, 0),
+    zoom = 1
+}
+
 local cx, cy
 local psx, psy = 0, 0
 local ax, ay = 0, 0
 local px, py = 400, 100
-local aiming = false
+local aim_force = false
 local speed = 150
 local line_length = 10
 
@@ -19,57 +24,53 @@ function love.load()
     love.mouse.setVisible(false)
 end
 
-function love.update(dt)
-    aiming = love.mouse.isDown(1) or love.keyboard.isDown(",")
+function aim_force()
+    aim_force = love.mouse.isDown(1) or love.keyboard.isDown(",")
 
-    -- Aiming
-    if aiming then
+    if aim_force then
         local mx, my = love.mouse.getPosition()
         ax, ay = mx - cx, my - cy
         local ang = math.atan2(ay, ax)
         local len = math.log(math.sqrt(ax^2 + ay^2) + 1)
         ax, ay = math.cos(ang) * len, math.sin(ang) * len
+
+        return ax, ay
     else
         love.mouse.setPosition(cx, cy)
     end
+end
+
+function love.update(dt)
+    local fx, fy = aim_force()
 
     px = px + psx
     py = py + psy
 end
 
 function love.draw()
-    -- Aiming
-    if aiming then
+    -- Desenha a mira
+    if aim_force then
         love.graphics.line(px, py, px + ax * line_length, py + ay * line_length)
     end
 
-    -- Projectiles
-    for _, pr in ipairs(projectiles) do
-        love.graphics.line(pr.x, pr.y, pr.x + pr.dx * proj_size, pr.y + pr.dy * proj_size)
-    end
-
-    -- Player
+    -- Jogador
     love.graphics.circle("line", px, py, 5)
 
-    -- Obstacle
-    love.graphics.circle("line", 100, 100, 20)
-    love.graphics.circle("line", 300 + math.cos(love.timer.getTime()) * 100, 400 + math.sin(love.timer.getTime()) * 100, 20)
+    -- Atualiza a câmera
+    love.graphics.translate(unpack(camera.pos))
+    love.graphics.scale(camera.zoom)
 end
 
-local function spawn_arrow()
+local function move_player()
     local l = math.sqrt(ax^2 + ay^2)
-    -- table.insert(projectiles, {
-    --     x = px, y = py,
-    --     dx = ax / l, dy = ay / l
-    -- })
     psx = psx + ax / l
     psy = psy + ay / l
 end
 
 function love.mousereleased(_, _, btn)
-    if btn == 1 then spawn_arrow() end
+    if btn == 1 then move_player() end
 end
 
 function love.keyreleased(key)
-    if key == "," then spawn_arrow() end
+    if key == "," then move_player() end
 end
