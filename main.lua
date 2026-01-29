@@ -1,3 +1,5 @@
+local vector = require("vectorlua.vector")
+
 local cx, cy
 local psx, psy = 0, 0
 local ax, ay = 0, 0
@@ -29,26 +31,6 @@ function love.update(dt)
         ax, ay = math.cos(ang) * len, math.sin(ang) * len
     else
         love.mouse.setPosition(cx, cy)
-    end
-
-    -- Movement
-    if love.keyboard.isDown("a") then
-        px = px - dt * speed
-    end
-    if love.keyboard.isDown("d") then
-        px = px + dt * speed
-    end
-    if love.keyboard.isDown("w") then
-        py = py - dt * speed
-    end
-    if love.keyboard.isDown("s") then
-        py = py + dt * speed
-    end
-
-    -- Projectile movement
-    for _, pr in ipairs(projectiles) do
-        pr.x = pr.x + pr.dx * proj_speed
-        pr.y = pr.y + pr.dy * proj_speed
     end
 
     px = px + psx
