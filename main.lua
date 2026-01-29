@@ -1,6 +1,6 @@
-local vector = require("vector.vector")
+local vector = require "vector.vector"
 
-local racing_screen = require("racing_screen")
+local racing_screen = require "racing_screen"
 
 local camera = {
   pos = vector(0, 0),
@@ -59,7 +59,7 @@ function love.draw()
   love.graphics.circle("line", px, py, 5)
 
   -- Atualiza a câmera
-  love.graphics.translate(camera.x, camera.y)
+  love.graphics.translate(camera.pos.x, camera.pos.y)
   love.graphics.scale(camera.zoom)
 end
 
