@@ -24,4 +24,17 @@ function Map.load(path)
   return Map:new(obj)
 end
 
+function Map:store(path)
+  local file = io.open(path, "w")
+
+  local obj = {
+    title = self.title,
+    texturePath = self.texturePath
+  }
+
+  assert(file ~= nil)
+  file:write(json.encode(obj))
+  io.close(file)
+end
+
 return Map
