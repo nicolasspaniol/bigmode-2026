@@ -1,13 +1,13 @@
-local vector = require "vector.vector"
+local Vector = require "vector.vector"
 local Map = require "map"
-local car = require "car"
+local Car = require "car"
 
 -- Variáveis locais
 
 local mod = {}
 
 local camera = {
-  pos = vector(410, 450),
+  pos = Vector(410, 450),
   zoom = 1
 }
 local currentMap
@@ -24,8 +24,8 @@ local world = love.physics.newWorld(0, 0, true)
 world:setCallbacks(beginContact, endContact, preSolve, postSolve)
 
 local cars = {}
-car[1] = car:new(world, 100, 100, 10, 1)
-car[2] = car:new(world, 200, 100, 10, 1)
+Car[1] = Car:new(world, 100, 100, 10, 1)
+Car[2] = Car:new(world, 200, 100, 10, 1)
 local line = {
   body = love.physics.newBody(world, 100/0.7, 100/0.7),
   shape = love.physics.newEdgeShape(0,0,50/0.7,50/0.7),
@@ -40,19 +40,19 @@ end
 
 function mod.update(dt)
   world:update(dt)
-  car[1]:applyForce(0,1)
+  Car[1]:applyForce(0,1)
 
   if love.keyboard.isDown("a") then
-    camera.pos = camera.pos + vector(-10, 0)
+    camera.pos = camera.pos + Vector(-10, 0)
   end
   if love.keyboard.isDown("w") then
-    camera.pos = camera.pos + vector(0, -10)
+    camera.pos = camera.pos + Vector(0, -10)
   end
   if love.keyboard.isDown("s") then
-    camera.pos = camera.pos + vector(0, 10)
+    camera.pos = camera.pos + Vector(0, 10)
   end
   if love.keyboard.isDown("d") then
-    camera.pos = camera.pos + vector(10, 0)
+    camera.pos = camera.pos + Vector(10, 0)
   end
 
   if love.keyboard.isDown("z") then
@@ -60,16 +60,16 @@ function mod.update(dt)
   end
 
   if love.keyboard.isDown("left") then
-    car[2]:applyForce(-10,0)
+    Car[2]:applyForce(-10,0)
   end
   if love.keyboard.isDown("right") then
-    car[2]:applyForce(10,0)
+    Car[2]:applyForce(10,0)
   end
   if love.keyboard.isDown("down") then
-    car[2]:applyForce(0,10)
+    Car[2]:applyForce(0,10)
   end
   if love.keyboard.isDown("up") then
-    car[2]:applyForce(0,-10)
+    Car[2]:applyForce(0,-10)
   end
 end
 
@@ -83,7 +83,7 @@ function mod.draw()
   currentMap:draw()
 
   for i=1,2 do
-    car[i]:draw()
+    Car[i]:draw()
   end
 
   local points = {line.body:getWorldPoints(line.shape:getPoints())}
