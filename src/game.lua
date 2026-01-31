@@ -1,6 +1,6 @@
 local vector = require "vector.vector"
 
-local racingScreen = require "racing_screen"
+local racingScreen = require "src.racing_screen"
 
 local currentScreen = racingScreen
 

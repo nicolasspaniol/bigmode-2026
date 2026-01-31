@@ -35,7 +35,7 @@ line.fixture = love.physics.newFixture(line.body, line.shape)
 -- Métodos
 
 function mod.load()
-  currentMap = Map.load("mapa1.json")
+  currentMap = Map.load("data/mapa1.json")
 end
 
 function mod.update(dt)

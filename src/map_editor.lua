@@ -1,40 +1,80 @@
-local Map = require "map"
+local Vector = require "vector.vector"
 
-local xScale = 2
-local yScale = (1/.7) * xScale
 local currentMap
-local mapWidth, mapHeight
-local objectTypes = {
-  { name="collision", type="line", fill="blue" },
-  { name="oil", type="point", fill="red" }
-}
-local currentObjectType = objectTypes[1]
+local mapName
+local mapSize
+local scale = Vector(1.5, 1.5/.7)
 
+local t = 0
+
+local tools = {
+  function()
+    print("-- COLLISION")
+    io.write("{")
+    return function(x, y)
+      io.write(x .. "," .. y .. ",")
+      io.flush()
+    end
+  end,
+  function()
+    print("-- BUMPER")
+    return function(x, y)
+      print("Bumper:new{x=" .. x .. ", y=" .. y .. "},")
+    end
+  end
+}
+local currentTool = tools[1]()
+
+-- LOAD -----------------------------------------
 function love.load(args)
   love.graphics.setDefaultFilter("nearest", "nearest")
 
-  local mapPath = args[1]
-  currentMap = Map.load(mapPath)
+  mapName = args[1]
+  currentMap = require("data." .. mapName)
 
-  mapWidth, mapHeight = currentMap.texture:getDimensions()
-  love.window.setMode(mapWidth * xScale, mapHeight * yScale)
+  mapSize = Vector(currentMap.texture:getDimensions())
+  local scaledMapSize = mapSize * scale
+  love.window.setMode(scaledMapSize.x, scaledMapSize.y)
 end
 
-function love.draw()
-  love.graphics.scale(xScale, yScale)
-  currentMap:draw()
-
-  for _, obj in ipairs(map.objects) do
-    love.graphics.circle("line", obj.x, obj.y, 5)
+function love.update(dt)
+  t = t + dt
+  if t > .1 then
+    t = t % .1
+    package.loaded["data." .. mapName] = nil
+    currentMap = require("data." .. mapName)
   end
 end
 
-function love.mousepressed(x, y, btn)
-  x = x / xScale
-  y = y / yScale
+-- DRAW -----------------------------------------
+function love.draw()
+  love.graphics.scale(scale.x, scale.y)
+  currentMap:draw()
 
-  -- Botao esquerdo
+  for _, obj in ipairs(currentMap.objects or {}) do
+    obj:draw()
+  end
+
+  if #(currentMap.collision or {}) > 2 then
+    love.graphics.line(currentMap.collision)
+  end
+end
+
+-- MOUSEPRESSED -----------------------------------------
+function love.mousepressed(x, y, btn)
+  x = math.floor(x / scale.x)
+  y = math.floor(y / scale.y)
+
   if btn == 1 then
-    table.insert(placedObjects, { type=currentObject, x=x, y=y })
+    currentTool(x, y)
+  end
+end
+
+-- KEYPRESSED -----------------------------------------
+function love.keypressed(key)
+  -- Troca a ferramenta
+  if ("123456789"):find(key) and tonumber(key) <= #tools then
+    local tool = tools[tonumber(key)]
+    currentTool = tool()
   end
 end
