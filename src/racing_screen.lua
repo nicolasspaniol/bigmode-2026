@@ -1,6 +1,6 @@
 local Vector = require "vector.vector"
-local Map = require "map"
-local Car = require "car"
+local Map = require "src.map"
+local Car = require "src.car"
 
 -- Variáveis locais
 
@@ -35,7 +35,7 @@ line.fixture = love.physics.newFixture(line.body, line.shape)
 -- Métodos
 
 function mod.load()
-  currentMap = Map.load("data/mapa1.json")
+  currentMap = require "data.mapa_teste"
 end
 
 function mod.update(dt)
