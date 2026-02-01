@@ -2,6 +2,7 @@ local vector = require "vector.vector"
 
 local Car = {}
 Car.type = "car"
+Car.image = love.graphics.newImage("assets/car.png")
 
 function Car:new(world, x, y, radius, restitutionValue, mass, linearDumping)
   restitutionValue = restitutionValue or 1
@@ -12,6 +13,7 @@ function Car:new(world, x, y, radius, restitutionValue, mass, linearDumping)
   setmetatable(object, self)
   self.__index = self
 
+  object.radius = radius
   object.body = love.physics.newBody(world, x, y/0.7, "dynamic")
   object.body:setMass(mass)
   object.body:setLinearDamping(linearDumping)
@@ -31,7 +33,12 @@ function Car:applyImpulse(x,y)
 end
 
 function Car:draw(lineThickness)
-  love.graphics.circle("line", self.body:getX(), self.body:getY()*0.7, self.shape:getRadius(), lineThickness or 20)
+  local cx, cy = self.body:getX(), self.body:getY()*0.7
+  local w, h = self.image:getDimensions()
+  local sx, sy = (3*self.radius)/w, (3*self.radius)/w
+
+  --love.graphics.circle("line", self.body:getX(), self.body:getY()*0.7, self.shape:getRadius(), lineThickness or 20)
+  love.graphics.draw(self.image, cx - 1.5*self.radius, cy - 2*self.radius, 0, sx, sy)
 end
 
 return Car

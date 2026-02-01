@@ -77,8 +77,8 @@ local world = love.physics.newWorld(0, 0, true)
 world:setCallbacks(beginContact, endContact, preSolve, postSolve)
 
 
-cars[1] = Car:new(world, 100, 100, 10, 1, nil, 0.3)
-cars[2] = Car:new(world, 200, 100, 10, 1, nil, 0.3)
+cars[1] = Car:new(world, 100, 100, 10, 1, nil, 0.7)
+cars[2] = Car:new(world, 200, 100, 10, 1, nil, 0.7)
 local line = {
   body = love.physics.newBody(world, 100/0.7, 100/0.7),
   shape = love.physics.newEdgeShape(0,0,50/0.7,50/0.7),
