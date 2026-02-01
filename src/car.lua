@@ -1,10 +1,12 @@
 local vector = require "vector.vector"
 
 local Car = {}
+Car.type = "car"
 
-function Car:new(world, x, y, radius, restitutionValue, mass)
+function Car:new(world, x, y, radius, restitutionValue, mass, linearDumping)
   restitutionValue = restitutionValue or 0.4
   mass = mass or 10
+  linearDumping = linearDumping or 0.2
 
   local object = {}
   setmetatable(object, self)
@@ -12,6 +14,7 @@ function Car:new(world, x, y, radius, restitutionValue, mass)
 
   object.body = love.physics.newBody(world, x, y/0.7, "dynamic")
   object.body:setMass(mass)
+  object.body:setLinearDamping(linearDumping)
   object.shape = love.physics.newCircleShape(radius)
   object.fixture = love.physics.newFixture(object.body, object.shape)
   object.fixture:setRestitution(0.4)
