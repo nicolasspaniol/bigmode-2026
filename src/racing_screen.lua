@@ -22,41 +22,17 @@ local vectorColors = {}
 
 function beginContact(firstFixture, secondFixture, collision)
   vectorsToDraw = {}
-  local nx, ny = collision:getNormal()
-  local cx, cy, _, _ = collision:getPositions()
+  -- local nx, ny = collision:getNormal()
+  -- local cx, cy, _, _ = collision:getPositions()
   -- vectorsToDraw[1] = Vector(cx, cy)
   -- vectorsToDraw[2] = Vector(nx, ny)
 
-  print(nx, ny, cx, cy)
-  -- testando agora o resultado de refletir o vetor da velocidade do corpo no
-  -- vetor tangente ao ponto de contato
-
-  local normal = Vector(collision:getNormal())
-  if firstFixture == cars[2].fixture or secondFixture == cars[2].fixture then
-
-    local speedVector = Vector(cars[2].body:getLinearVelocity())
-    local residualVector = speedVector - project(speedVector, normal)
-    cars[2].body:setLinearVelocity(reflect(speedVector, residualVector):unpack())
-    --cars[2].body:setLinearVelocity(0,0)
-    --cars[2].body:applyLinearImpulse(reflect(speedVector, residualVector):unpack())
-    --cars[2].body:applyForce(reflect(speedVector, residualVector):unpack())
-    print(residualVector)
-
-    vectorsToDraw[#vectorsToDraw+1] = Vector(cars[2].body:getPosition())
-    vectorsToDraw[#vectorsToDraw+1] = residualVector
-    vectorsToDraw[#vectorsToDraw+1] = Vector(cars[2].body:getPosition())
-    vectorsToDraw[#vectorsToDraw+1] = speedVector
-    -- vectorsToDraw[7] = Vector(cars[2].body:getPosition())
-    -- vectorsToDraw[8] = project(speedVector, normal)
-    vectorsToDraw[#vectorsToDraw+1] = Vector(cars[2].body:getPosition())
-    vectorsToDraw[#vectorsToDraw+1] = reflect(speedVector, residualVector)
-    print(residualVector)
-    print(project(speedVector, normal))
-  end
 end
 
 -- funcoes copiadas diretamente da minha biblioteca de graficos 3d
 -- altas chances de ter algum problema
+-- úteis para testar algumas coisas doidas com colisões
+-- infelizmente o modulo Vector nao conta com elas
 function angle(firstVector, secondVector)
   --local firstLen, secondLen = len(firstVector), len(secondVector)
   local firstLen, secondLen = firstVector:getmag(), secondVector:getmag()
@@ -82,7 +58,7 @@ end
 
 function endContact(firstFixture, secondFixture, collision)
   -- testando o que acontece quando jogo toda a velocidade dos corpos em colisão
-  -- em um único corpo
+  -- em um único corpo (no sentido oposto da normal da colisão)
   local vx, vy = cars[1].body:getLinearVelocity()
   local ifs = firstFixture == cars[1].fixture or firstFixture == cars[2].fixture
   local ofs = secondFixture == cars[1].fixture or secondFixture == cars[2].fixture
@@ -90,18 +66,11 @@ function endContact(firstFixture, secondFixture, collision)
     cars[1].body:setLinearVelocity(0, 0)
     cars[2].body:applyLinearImpulse(-vx, -vy)
   end
-
-
-
-  --cars[1].body:applyForce(-vx, -vy)
 end
 
 function preSolve(firstFixture, secondFixture, collision) end
 
 function postSolve(firstFixture, secondFixture, collision, normalImpulse, tangentImpulse)
-  -- local vx, vy = cars[1].body:getLinearVelocity()
-  -- --cars[1].body:applyLinearImpulse(-vx, -vy)
-  -- cars[1].body:applyForce(-vx, -vy)
 end
 
 local world = love.physics.newWorld(0, 0, true)

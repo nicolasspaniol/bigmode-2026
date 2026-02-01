@@ -4,7 +4,7 @@ local Car = {}
 Car.type = "car"
 
 function Car:new(world, x, y, radius, restitutionValue, mass, linearDumping)
-  restitutionValue = restitutionValue or 0.4
+  restitutionValue = restitutionValue or 1
   mass = mass or 10
   linearDumping = linearDumping or 0.2
 
@@ -17,7 +17,7 @@ function Car:new(world, x, y, radius, restitutionValue, mass, linearDumping)
   object.body:setLinearDamping(linearDumping)
   object.shape = love.physics.newCircleShape(radius)
   object.fixture = love.physics.newFixture(object.body, object.shape)
-  object.fixture:setRestitution(0.4)
+  object.fixture:setRestitution(restitutionValue)
 
   return object
 end
