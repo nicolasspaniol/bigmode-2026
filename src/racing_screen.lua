@@ -1,6 +1,7 @@
 local Vector = require "vector.vector"
 local Map = require "src.map"
 local Car = require "src.car"
+local mapaTeste = require "data.mapa_teste"
 
 -- Variáveis locais
 
@@ -20,14 +21,30 @@ local cars = {}
 local vectorsToDraw = {}
 local vectorColors = {}
 
-function beginContact(firstFixture, secondFixture, collision)
-  vectorsToDraw = {}
-  -- local nx, ny = collision:getNormal()
-  -- local cx, cy, _, _ = collision:getPositions()
-  -- vectorsToDraw[1] = Vector(cx, cy)
-  -- vectorsToDraw[2] = Vector(nx, ny)
+-- function that turns a series of vertices into a physical body
+-- table in {x1,y1,x2,y2,...} format
+function pointsToBody(world, pointsTable, ox, oy)
+  local unscaledPoints = {}
+  for i=1,#pointsTable do
+    unscaledPoints[i] = i % 2 == 0 and pointsTable[i]/0.7 or pointsTable[i]
+  end
+  local object = {
+    points = pointsTable,
+    unscaledPoints = unscaledPoints,
+    body = love.physics.newBody( world, ox, oy, "static" ),
+    shape = love.physics.newChainShape(true, unscaledPoints)
+  }
+  object.fixture = love.physics.newFixture(object.body, object.shape)
 
+  object.draw = function (self)
+    --love.graphics.line(scaledPoints)
+    love.graphics.line(self.points)
+  end
+
+  return object
 end
+
+function beginContact(firstFixture, secondFixture, collision) end
 
 -- funcoes copiadas diretamente da minha biblioteca de graficos 3d
 -- altas chances de ter algum problema
@@ -59,13 +76,13 @@ end
 function endContact(firstFixture, secondFixture, collision)
   -- testando o que acontece quando jogo toda a velocidade dos corpos em colisão
   -- em um único corpo (no sentido oposto da normal da colisão)
-  local vx, vy = cars[1].body:getLinearVelocity()
-  local ifs = firstFixture == cars[1].fixture or firstFixture == cars[2].fixture
-  local ofs = secondFixture == cars[1].fixture or secondFixture == cars[2].fixture
-  if (ifs) and (ofs) then
-    cars[1].body:setLinearVelocity(0, 0)
-    cars[2].body:applyLinearImpulse(-vx, -vy)
-  end
+  -- local vx, vy = cars[1].body:getLinearVelocity()
+  -- local ifs = firstFixture == cars[1].fixture or firstFixture == cars[2].fixture
+  -- local ofs = secondFixture == cars[1].fixture or secondFixture == cars[2].fixture
+  -- if (ifs) and (ofs) then
+  --   cars[1].body:setLinearVelocity(0, 0)
+  --   cars[2].body:applyLinearImpulse(-vx, -vy)
+  -- end
 end
 
 function preSolve(firstFixture, secondFixture, collision) end
@@ -76,19 +93,22 @@ end
 local world = love.physics.newWorld(0, 0, true)
 world:setCallbacks(beginContact, endContact, preSolve, postSolve)
 
-
-cars[1] = Car:new(world, 100, 100, 10, 1, nil, 0.7)
-cars[2] = Car:new(world, 200, 100, 10, 1, nil, 0.7)
-local line = {
-  body = love.physics.newBody(world, 100/0.7, 100/0.7),
-  shape = love.physics.newEdgeShape(0,0,50/0.7,50/0.7),
-}
-line.fixture = love.physics.newFixture(line.body, line.shape)
+local track, cars, line = {}, {}, {}
 
 -- Métodos
 
 function mod.load()
   currentMap = require "data.mapa_teste"
+
+  track = pointsToBody(world, mapaTeste.collision)
+  cars[1] = Car:new(world, 100, 100, 10, 1, nil, 0.7)
+  cars[2] = Car:new(world, 200, 100, 10, 1, nil, 0.7)
+  line = {
+    body = love.physics.newBody(world, 100/0.7, 100/0.7),
+    shape = love.physics.newEdgeShape(0,0,50/0.7,50/0.7),
+  }
+  line.fixture = love.physics.newFixture(line.body, line.shape)
+
 end
 
 function mod.update(dt)
@@ -136,13 +156,16 @@ function mod.draw()
 
   currentMap:draw()
 
+  -- só para fins de debugar o objeto físico referente ao mapa atual
+  track:draw()
+
   for i=1,2 do
     cars[i]:draw()
   end
 
   -- exemplo de como desenhar (espero eu) qualquer poligono, mas feito com uma linha
   local points = {line.body:getWorldPoints(line.shape:getPoints())}
-  for i=1,#points do points[i] = i % 2 ==0  and points[i]*0.7 or points[i] end
+  --for i=1,#points do points[i] = i % 2 == 0  and points[i] or points[i] end
   love.graphics.line(unpack(points))
 
   -- desenha os vetores guardados em vectorsToDraw
