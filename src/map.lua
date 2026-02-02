@@ -1,5 +1,3 @@
-local json = require "json.json"
-
 local Map = {}
 
 function Map:draw()
