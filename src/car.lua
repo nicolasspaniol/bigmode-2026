@@ -40,4 +40,14 @@ function Car:draw(lineThickness)
   love.graphics.draw(self.image, cx - 1.5*self.radius, cy - 2*self.radius, 0, sx, sy)
 end
 
+function Car:getPosition()
+  local x, y = self.body:getPosition()
+  return x, y * 0.7
+end
+
+function Car:getLinearVelocity()
+  local x, y = self.body:getLinearVelocity()
+  return x, y * 0.7
+end
+
 return Car

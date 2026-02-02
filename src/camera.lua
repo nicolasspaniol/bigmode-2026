@@ -1,4 +1,5 @@
 local Vector = require "vector.vector"
+local Lerp = require "src.lerp"
 
 local Camera = {}
 
@@ -6,9 +7,8 @@ local Camera = {}
 function Camera:new(o)
   o = o or {}
 
-  -- Valores padrão
-  o.focus = o.focus or Vector()
-  o.pos = o.focus
+  o.startingPos = o.startingPos or Vector()
+  o.pos = Lerp:new{default=o.startingPos, speed=2, f=Lerp.easeOut}
   o.zoom = o.zoom or 0
 
   setmetatable(o, self)
@@ -23,10 +23,8 @@ function Camera:load()
 end
 
 
-function Camera:track(point)
-  local dv = point - self.focus
-  self.focus = point
-  self.pos = self.focus + 20 * dv
+function Camera:track(point, direction)
+  self.pos:goto(point + direction / 2)
 end
 
 
@@ -37,13 +35,18 @@ function Camera:update(dt)
   if love.keyboard.isDown("x") then
     self.zoom = self.zoom - .5 * dt
   end
+
+  self.pos:update(dt)
+
+  -- self.pos = self.focus + 10000 * self.dv * dt
 end
 
 
 function Camera:applyTransforms()
   love.graphics.translate(self.halfWindowSize.x, self.halfWindowSize.y)
   love.graphics.scale(math.exp(self.zoom))
-  love.graphics.translate(-self.pos.x, -self.pos.y)
+  local pos = self.pos()
+  love.graphics.translate(-pos.x, -pos.y)
 end
 
 

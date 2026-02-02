@@ -94,7 +94,7 @@ function mod.update(dt)
     cars[2]:applyForce(0,-100)
   end
 
-  camera:track(Vector(cars[2].body:getX(), cars[2].body:getY() * .7))
+  camera:track(Vector(cars[2]:getPosition()), Vector(cars[2]:getLinearVelocity()))
 end
 
 function mod.draw()
