@@ -69,6 +69,7 @@ local track, cars, line = {}, {}, {}
 function mod.load()
   -- O 'require' precisa ser aqui pra textura n ficar borrada
   currentMap = require "data.mapa_teste"
+  love.mouse.setVisible(false)
 
   camera:load()
 
@@ -97,6 +98,28 @@ function mod.update(dt)
   camera:track(Vector(cars[2]:getPosition()), Vector(cars[2]:getLinearVelocity()))
 end
 
+local function aim()
+  aim_force = love.mouse.isDown(1) or love.keyboard.isDown(",")
+  local cx, cy = love.graphics.getDimensions()
+  cx, cy = cx/2, cy/2
+  if aim_force then
+    local mx, my = love.mouse.getPosition()
+    ax, ay = mx - cx, my - cy
+    local ang = math.atan2(ay, ax)
+    local len = math.log(math.sqrt(ax^2 + ay^2) + 1)
+    print(len)
+
+    ax, ay = math.cos(ang) * len, math.sin(ang) * len
+
+    return ax, ay
+  else
+
+    love.mouse.setPosition(cx, cy)
+    return 0, 0
+  end
+end
+
+
 function mod.draw()
   camera:applyTransforms()
 
@@ -107,6 +130,13 @@ function mod.draw()
 
   for i=1,2 do
     cars[i]:draw()
+  end
+
+  -- desenhar a flecha
+  local px, py = cars[2].body:getX(), cars[2].body:getY()*0.7
+  ax, ay = aim()
+  if ax ~= 0 or ay ~= 0 then
+    love.graphics.line(px, py, px + -10*ax, py + -10*ay)
   end
 
   -- desenha os vetores guardados em vectorsToDraw
@@ -125,5 +155,22 @@ function mod.draw()
 
   end
 end
+
+
+local function move_player()
+  local l = 10000/math.sqrt(ax^2 + ay^2)
+  if l > 1e5 then return end
+  print(ax, ay)
+  cars[2].body:applyForce(-ax*l, -ay*l)
+end
+
+function love.mousereleased(_, _, btn)
+  if btn == 1 then move_player() end
+end
+
+function love.keyreleased(key)
+  if key == "," then move_player() end
+end
+
 
 return mod
