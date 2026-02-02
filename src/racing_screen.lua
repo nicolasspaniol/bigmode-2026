@@ -1,18 +1,17 @@
 local Vector = require "vector.vector"
 local Car = require "src.car"
+local Camera = require "src.camera"
 
 -- Variáveis locais
 
 local mod = {}
 
-local camera = {
-  pos = Vector(410, 450),
-  zoom = 1
-}
 local currentMap
 
 --local nx, ny, cx, cy = 0, 0, 0, 0
 local cars = {}
+
+local camera = Camera:new{zoom=.7}
 
 -- indices impares: ponto onde o vetor comeca, world coordinates
 -- indices pares: o vetor em si
@@ -68,7 +67,10 @@ local track, cars, line = {}, {}, {}
 -- Métodos
 
 function mod.load()
+  -- O 'require' precisa ser aqui pra textura n ficar borrada
   currentMap = require "data.mapa_teste"
+
+  camera:load()
 
   track = pointsToBody(world, currentMap.collision)
   cars[1] = Car:new(world, 100, 100, 10, 1, nil, 0.4)
@@ -77,44 +79,26 @@ end
 
 function mod.update(dt)
   world:update(dt)
+  camera:update(dt)
 
   if love.keyboard.isDown("a") then
-    camera.pos = camera.pos + Vector(-10, 0)
-  end
-  if love.keyboard.isDown("w") then
-    camera.pos = camera.pos + Vector(0, -10)
-  end
-  if love.keyboard.isDown("s") then
-    camera.pos = camera.pos + Vector(0, 10)
-  end
-  if love.keyboard.isDown("d") then
-    camera.pos = camera.pos + Vector(10, 0)
-  end
-
-  if love.keyboard.isDown("z") then
-    camera.zoom = camera.zoom + .02
-  end
-
-  if love.keyboard.isDown("left") then
     cars[2]:applyForce(-100,0)
   end
-  if love.keyboard.isDown("right") then
+  if love.keyboard.isDown("d") then
     cars[2]:applyForce(100,0)
   end
-  if love.keyboard.isDown("down") then
+  if love.keyboard.isDown("s") then
     cars[2]:applyForce(0,100)
   end
-  if love.keyboard.isDown("up") then
+  if love.keyboard.isDown("w") then
     cars[2]:applyForce(0,-100)
   end
+
+  camera:track(Vector(cars[2].body:getX(), cars[2].body:getY() * .7))
 end
 
 function mod.draw()
-  local w, h = love.window.getMode()
-
-  love.graphics.translate(w/2, h/2)
-  love.graphics.scale(camera.zoom)
-  love.graphics.translate(-camera.pos.x, -camera.pos.y)
+  camera:applyTransforms()
 
   currentMap:draw()
 
@@ -140,8 +124,6 @@ function mod.draw()
     love.graphics.print( tostring((i+1)/2), cx + x, (cy + y)*0.7)
 
   end
-
-
 end
 
 return mod
