@@ -1,8 +1,6 @@
 local vector = require "vector.vector"
 
 local Car = {}
-Car.type = "car"
-Car.image = love.graphics.newImage("assets/car.png")
 
 function Car:new(world, x, y, radius, restitutionValue, mass, linearDumping)
   restitutionValue = restitutionValue or 1
@@ -13,6 +11,7 @@ function Car:new(world, x, y, radius, restitutionValue, mass, linearDumping)
   setmetatable(object, self)
   self.__index = self
 
+  object.image = love.graphics.newImage("assets/car.png")
   object.radius = radius
   object.body = love.physics.newBody(world, x, y/0.7, "dynamic")
   object.body:setMass(mass)

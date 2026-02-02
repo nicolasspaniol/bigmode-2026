@@ -1,7 +1,5 @@
 local Vector = require "vector.vector"
-local Map = require "src.map"
 local Car = require "src.car"
-local mapaTeste = require "data.mapa_teste"
 
 -- Variáveis locais
 
@@ -72,7 +70,7 @@ local track, cars, line = {}, {}, {}
 function mod.load()
   currentMap = require "data.mapa_teste"
 
-  track = pointsToBody(world, mapaTeste.collision)
+  track = pointsToBody(world, currentMap.collision)
   cars[1] = Car:new(world, 100, 100, 10, 1, nil, 0.4)
   cars[2] = Car:new(world, 200, 100, 10, 1, nil, 0.4)
 end

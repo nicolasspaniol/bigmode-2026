@@ -23,14 +23,21 @@ local tools = {
     end
   end
 }
-local currentTool = tools[1]()
+local currentTool
 
 -- LOAD -----------------------------------------
 function love.load(args)
   love.graphics.setDefaultFilter("nearest", "nearest")
 
   mapName = args[1]
+  if mapName == nil then
+    print("USAGE: love . <map-name>")
+    love.event.quit(1)
+    return
+  end
+
   currentMap = require("data." .. mapName)
+  currentTool = tools[1]()
 
   mapSize = Vector(currentMap.texture:getDimensions())
   local scaledMapSize = mapSize * scale
