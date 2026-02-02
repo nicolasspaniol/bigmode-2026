@@ -36,54 +36,26 @@ function pointsToBody(world, pointsTable, ox, oy)
   }
   object.fixture = love.physics.newFixture(object.body, object.shape)
 
-  object.draw = function (self)
-    --love.graphics.line(scaledPoints)
+  object.draw = function(self)
     love.graphics.line(self.points)
+    for i=1,#self.points,2 do
+      love.graphics.circle("line", self.points[i], self.points[i+1], 5, 20)
+    end
   end
 
   return object
 end
 
-function beginContact(firstFixture, secondFixture, collision) end
-
--- funcoes copiadas diretamente da minha biblioteca de graficos 3d
--- altas chances de ter algum problema
--- úteis para testar algumas coisas doidas com colisões
--- infelizmente o modulo Vector nao conta com elas
-function angle(firstVector, secondVector)
-  --local firstLen, secondLen = len(firstVector), len(secondVector)
-  local firstLen, secondLen = firstVector:getmag(), secondVector:getmag()
-  local cos = firstVector.dot(firstVector, secondVector) / (firstLen*secondLen)
-  return math.acos(cos)
+function beginContact(firstFixture, secondFixture, collision)
+  local firstBody = firstFixture:getShape()
+  local tbl = {collision:getPositions()}
+  for i=1,#tbl do
+    tbl[i] = i % 2 == 0 and tbl[i]*0.7 or tbl[i]
+  end
+  print(unpack(tbl))
 end
 
-function project(targetVector, planeNormal)
-  -- x y z ...
-  --local targetLen =
-  local projectedFactor = targetVector.dot(targetVector, planeNormal) / planeNormal.dot(planeNormal, planeNormal)
-  local projection =  projectedFactor * planeNormal
-
-  return projection
-end
-
-function reflect(targetVector, planeNormal)
-  local projection = project(targetVector, planeNormal)
-  local residualVector = projection - targetVector
-  return projection + residualVector
-end
-
-
-function endContact(firstFixture, secondFixture, collision)
-  -- testando o que acontece quando jogo toda a velocidade dos corpos em colisão
-  -- em um único corpo (no sentido oposto da normal da colisão)
-  -- local vx, vy = cars[1].body:getLinearVelocity()
-  -- local ifs = firstFixture == cars[1].fixture or firstFixture == cars[2].fixture
-  -- local ofs = secondFixture == cars[1].fixture or secondFixture == cars[2].fixture
-  -- if (ifs) and (ofs) then
-  --   cars[1].body:setLinearVelocity(0, 0)
-  --   cars[2].body:applyLinearImpulse(-vx, -vy)
-  -- end
-end
+function endContact(firstFixture, secondFixture, collision) end
 
 function preSolve(firstFixture, secondFixture, collision) end
 
@@ -101,20 +73,12 @@ function mod.load()
   currentMap = require "data.mapa_teste"
 
   track = pointsToBody(world, mapaTeste.collision)
-  cars[1] = Car:new(world, 100, 100, 10, 1, nil, 0.7)
-  cars[2] = Car:new(world, 200, 100, 10, 1, nil, 0.7)
-  line = {
-    body = love.physics.newBody(world, 100/0.7, 100/0.7),
-    shape = love.physics.newEdgeShape(0,0,50/0.7,50/0.7),
-  }
-  line.fixture = love.physics.newFixture(line.body, line.shape)
-
+  cars[1] = Car:new(world, 100, 100, 10, 1, nil, 0.4)
+  cars[2] = Car:new(world, 200, 100, 10, 1, nil, 0.4)
 end
 
 function mod.update(dt)
   world:update(dt)
-  --Car[1]:applyForce(0,0)
-
 
   if love.keyboard.isDown("a") then
     camera.pos = camera.pos + Vector(-10, 0)
@@ -162,11 +126,6 @@ function mod.draw()
   for i=1,2 do
     cars[i]:draw()
   end
-
-  -- exemplo de como desenhar (espero eu) qualquer poligono, mas feito com uma linha
-  local points = {line.body:getWorldPoints(line.shape:getPoints())}
-  --for i=1,#points do points[i] = i % 2 == 0  and points[i] or points[i] end
-  love.graphics.line(unpack(points))
 
   -- desenha os vetores guardados em vectorsToDraw
   -- atencao para a maneira como sao armazenados

@@ -37,7 +37,7 @@ function Car:draw(lineThickness)
   local w, h = self.image:getDimensions()
   local sx, sy = (3*self.radius)/w, (3*self.radius)/w
 
-  --love.graphics.circle("line", self.body:getX(), self.body:getY()*0.7, self.shape:getRadius(), lineThickness or 20)
+  love.graphics.circle("line", self.body:getX(), self.body:getY()*0.7, self.shape:getRadius(), lineThickness or 20)
   love.graphics.draw(self.image, cx - 1.5*self.radius, cy - 2*self.radius, 0, sx, sy)
 end
 
