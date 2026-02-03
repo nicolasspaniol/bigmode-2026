@@ -29,7 +29,7 @@ local track, cars, line = {}, {}, {}
 function mod.load()
   -- O 'require' precisa ser aqui pra textura n ficar borrada
   currentMap = require "data.map_blue"
-  love.mouse.setVisible(false)
+  --love.mouse.setVisible(false)
 
   camera:load()
 
@@ -68,9 +68,16 @@ local function aim()
   cx, cy = cx/2, cy/2
   if aim_force then
     local mx, my = love.mouse.getPosition()
+    local maxLen = 5
     ax, ay = mx - cx, my - cy
+    ax, ay = 0.01*ax, 0.01*ay
+    local len = (math.sqrt(ax^2 + ay^2) + 1)
+    len = len^2/maxLen
+    local newLen = math.min(len, maxLen)
+    ax, ay = ax*newLen/len, ay*newLen/len
+    len = newLen
     local ang = math.atan2(ay, ax)
-    local len = math.log(math.sqrt(ax^2 + ay^2) + 1)
+
     print(len)
 
     ax, ay = math.cos(ang) * len, math.sin(ang) * len
@@ -78,7 +85,7 @@ local function aim()
     return ax, ay
   else
 
-    love.mouse.setPosition(cx, cy)
+    --love.mouse.setPosition(cx, cy)
     return 0, 0
   end
 end
@@ -97,7 +104,7 @@ function mod.draw()
   end
 
   -- desenhar a flecha
-  local px, py = cars[2].body:getX(), cars[2].body:getY()*0.7
+  local px, py = cars[2]:getPosition()
   ax, ay = aim()
   if ax ~= 0 or ay ~= 0 then
     love.graphics.line(px, py, px + -10*ax, py + -10*ay)
@@ -106,10 +113,10 @@ function mod.draw()
 end
 
 local function move_player()
-  local l = 50/math.sqrt(ax^2 + ay^2)
+  local l = 50*math.sqrt(ax^2 + ay^2)
   if l > 1e5 then return end
   print(ax*l, ay*l)
-  cars[2]:applyImpulse(-ax*l, -ay*l)
+  cars[2].body:setLinearVelocity(-ax*l, -ay*l)
 end
 
 function love.mousereleased(_, _, btn)
