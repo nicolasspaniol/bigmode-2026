@@ -37,8 +37,6 @@ function Camera:update(dt)
   end
 
   self.pos:update(dt)
-
-  -- self.pos = self.focus + 10000 * self.dv * dt
 end
 
 
