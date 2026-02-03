@@ -74,8 +74,8 @@ function mod.load()
   camera:load()
 
   track = pointsToBody(world, currentMap.collision)
-  cars[1] = Car:new(world, 100, 100, 10, 1, nil, 0.4)
-  cars[2] = Car:new(world, 200, 100, 10, 1, nil, 0.4)
+  cars[1] = Car:new(world, 100, 100, 1, nil, 0.4)
+  cars[2] = Car:new(world, 200, 100, 1, nil, 0.4)
 end
 
 function mod.update(dt)
@@ -158,10 +158,10 @@ end
 
 
 local function move_player()
-  local l = 10000/math.sqrt(ax^2 + ay^2)
+  local l = 50/math.sqrt(ax^2 + ay^2)
   if l > 1e5 then return end
-  print(ax, ay)
-  cars[2].body:applyForce(-ax*l, -ay*l)
+  print(ax*l, ay*l)
+  cars[2]:applyImpulse(-ax*l, -ay*l)
 end
 
 function love.mousereleased(_, _, btn)
