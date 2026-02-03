@@ -2,7 +2,7 @@ local Vector = require "vector.vector"
 local Car = require "src.car"
 local Camera = require "src.camera"
 local Physics = require "src.physics"
-
+local Obstacle = require "src.obstacle"
 
 -- Variáveis locais
 
@@ -10,15 +10,9 @@ local mod = {}
 
 local currentMap
 
---local nx, ny, cx, cy = 0, 0, 0, 0
 local cars = {}
 
 local camera = Camera:new{zoom=.7}
-
--- indices impares: ponto onde o vetor comeca, world coordinates
--- indices pares: o vetor em si
-local vectorsToDraw = {}
-local vectorColors = {}
 
 local world = Physics.newWorld()
 
@@ -28,7 +22,8 @@ local track, cars, line = {}, {}, {}
 
 function mod.load()
   -- O 'require' precisa ser aqui pra textura n ficar borrada
-  currentMap = require "data.map_blue"
+  currentMap = require "data.mapa_teste"
+
   --love.mouse.setVisible(false)
 
   camera:load()
@@ -37,6 +32,11 @@ function mod.load()
 
   cars[1] = Car:new(world, 100, 100, 1, nil, 0.4)
   cars[2] = Car:new(world, 200, 100, 1, nil, 0.4)
+
+  obstacles = {}
+  for i=1,#currentMap.objects do
+    obstacles[i] = Obstacle:new(world, currentMap.objects[i])
+  end
 end
 
 function mod.update(dt)
@@ -99,8 +99,13 @@ function mod.draw()
   -- só para fins de debugar o objeto físico referente ao mapa atual
   track:draw()
 
+
   for i=1,2 do
     cars[i]:draw()
+  end
+
+  for i=1,#currentMap.objects do
+    obstacles[i]:draw()
   end
 
   -- desenhar a flecha
