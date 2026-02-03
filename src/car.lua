@@ -2,7 +2,7 @@ local vector = require "vector.vector"
 
 local Car = {}
 
-function Car:new(world, x, y, radius, restitutionValue, mass, linearDumping)
+function Car:new(world, x, y, restitutionValue, mass, linearDumping, radius)
   restitutionValue = restitutionValue or 1
   mass = mass or 10
   linearDumping = linearDumping or 0.2
@@ -12,6 +12,11 @@ function Car:new(world, x, y, radius, restitutionValue, mass, linearDumping)
   self.__index = self
 
   object.image = love.graphics.newImage("assets/car.png")
+  if radius == nil then
+    w, h = object.image:getDimensions()
+    radius = w/3
+  end
+
   object.radius = radius
   object.body = love.physics.newBody(world, x, y/0.7, "dynamic")
   object.body:setMass(mass)
