@@ -9,6 +9,7 @@ function mod:new(world, object, restitutionValue, mass)
   setmetatable(o, self)
   self.__index = self
 
+  o.originalObject = object
   o.x, o.y = object.x, object.y
   o.texture = object.texture
   local w, h = object.texture:getDimensions()
