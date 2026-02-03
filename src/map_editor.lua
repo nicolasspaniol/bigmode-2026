@@ -3,7 +3,7 @@ local Vector = require "vector.vector"
 local currentMap
 local mapName
 local mapSize
-local scale = Vector(1.5, 1.5/.7)
+local scale = Vector(1, 1/.7)
 
 local t = 0
 
@@ -31,9 +31,14 @@ function love.load(args)
 
   mapName = args[1]
   if mapName == nil then
-    print("USAGE: love . <map-name>")
+    print("USAGE: love . <map-name> <scale=1>")
     love.event.quit(1)
     return
+  end
+
+  if args[2] then
+    local s = tonumber(args[2])
+    scale = Vector(s, s/.7)
   end
 
   currentMap = require("data." .. mapName)

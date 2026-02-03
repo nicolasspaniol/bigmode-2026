@@ -68,14 +68,14 @@ local track, cars, line = {}, {}, {}
 
 function mod.load()
   -- O 'require' precisa ser aqui pra textura n ficar borrada
-  currentMap = require "data.mapa_teste"
+  currentMap = require "data.map_blue"
   love.mouse.setVisible(false)
 
   camera:load()
 
   track = pointsToBody(world, currentMap.collision)
-  cars[1] = Car:new(world, 100, 100, 10, 1, nil, 0.4)
-  cars[2] = Car:new(world, 200, 100, 10, 1, nil, 0.4)
+  cars[1] = Car:new(world, 300, 100, 10, 1, nil, 0.4)
+  cars[2] = Car:new(world, 400, 100, 10, 1, nil, 0.4)
 end
 
 function mod.update(dt)
@@ -95,7 +95,10 @@ function mod.update(dt)
     cars[2]:applyForce(0,-100)
   end
 
-  camera:track(Vector(cars[2]:getPosition()), Vector(cars[2]:getLinearVelocity()))
+  camera:track(
+    Vector(cars[2]:getPosition()),
+    Vector(cars[2]:getLinearVelocity())
+  )
 end
 
 local function aim()
