@@ -62,15 +62,17 @@ function mod.update(dt)
   )
 end
 
-local function aim()
+local function aim(maxLen, scaleFactor)
+  scaleFactor = scaleFactor or 0.01
+  maxLen = maxLen or 5
   aim_force = love.mouse.isDown(1) or love.keyboard.isDown(",")
-  local cx, cy = love.graphics.getDimensions()
-  cx, cy = cx/2, cy/2
+  local w, h = love.graphics.getDimensions()
+  local cx, cy = w/2, h/2
   if aim_force then
     local mx, my = love.mouse.getPosition()
-    local maxLen = 5
-    ax, ay = mx - cx, my - cy
-    ax, ay = 0.01*ax, 0.01*ay
+
+    ax, ay = scaleFactor*(mx - cx), scaleFactor*(my - cy)
+    --ax, ay = 0.01*ax, 0.01*ay
     local len = (math.sqrt(ax^2 + ay^2) + 1)
     len = len^2/maxLen
     local newLen = math.min(len, maxLen)
@@ -97,7 +99,7 @@ function mod.draw()
   currentMap:draw()
 
   -- só para fins de debugar o objeto físico referente ao mapa atual
-  track:draw()
+  -- track:draw()
 
 
   for i=1,2 do
