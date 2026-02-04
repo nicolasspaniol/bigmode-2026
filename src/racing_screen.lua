@@ -51,9 +51,10 @@ function mod.update(dt)
     cars[2]:applyForce(0,-10)
   end
 
+  local playerPosition = Vector(cars[2]:getPosition())
+  local playerLinearVelocity = Vector(cars[2]:getLinearVelocity())
   camera:track(
-    Vector(cars[2]:getPosition()),
-    Vector(cars[2]:getLinearVelocity())
+    playerPosition + playerLinearVelocity / 2
   )
 end
 
@@ -111,7 +112,6 @@ function mod.draw()
   end
 
   currentMap:drawOverlay()
-
 end
 
 local function move_player()

@@ -23,8 +23,8 @@ function Camera:load()
 end
 
 
-function Camera:track(point, direction)
-  self.pos:goto(point + direction / 2)
+function Camera:track(point)
+  self.pos:goto(point)
 end
 
 
