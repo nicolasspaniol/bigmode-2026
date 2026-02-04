@@ -2,7 +2,7 @@ local Vector = require "vector.vector"
 local Car = require "src.car"
 local Camera = require "src.camera"
 local Physics = require "src.physics"
-local Obstacle = require "src.obstacle"
+local Bumper = require "src.bumper_physics"
 
 -- Variáveis locais
 
@@ -30,7 +30,7 @@ function mod.load()
 
   obstacles = {}
   for i=1,#currentMap.objects do
-    obstacles[i] = Obstacle:new(world, currentMap.objects[i])
+    obstacles[i] = Bumper:new(world, currentMap.objects[i])
   end
 end
 
