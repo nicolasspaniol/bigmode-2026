@@ -9,20 +9,15 @@ local Obstacle = require "src.obstacle"
 local mod = {}
 
 local currentMap
-
-local cars = {}
-
-local camera = Camera:new{zoom=.7}
-
+local camera = Camera:new{zoom=1.2}
 local world = Physics.newWorld()
-
 local track, cars, line = {}, {}, {}
 
 -- Métodos
 
 function mod.load()
   -- O 'require' precisa ser aqui pra textura n ficar borrada
-  currentMap = require "data.mapa_teste"
+  currentMap = require "data.map_blue"
 
   --love.mouse.setVisible(false)
 
@@ -30,8 +25,8 @@ function mod.load()
 
   track = Physics.pointsToBody(world, currentMap.collision)
 
-  cars[1] = Car:new(world, 100, 100, 1, nil, 0.4)
-  cars[2] = Car:new(world, 200, 100, 1, nil, 0.4)
+  cars[1] = Car:new(world, 400, 100, 1, nil, 0.4)
+  cars[2] = Car:new(world, 300, 100, 1, nil, 0.4)
 
   obstacles = {}
   for i=1,#currentMap.objects do
@@ -44,16 +39,16 @@ function mod.update(dt)
   camera:update(dt)
 
   if love.keyboard.isDown("a") then
-    cars[2]:applyForce(-100,0)
+    cars[2]:applyForce(-10,0)
   end
   if love.keyboard.isDown("d") then
-    cars[2]:applyForce(100,0)
+    cars[2]:applyForce(10,0)
   end
   if love.keyboard.isDown("s") then
-    cars[2]:applyForce(0,100)
+    cars[2]:applyForce(0,10)
   end
   if love.keyboard.isDown("w") then
-    cars[2]:applyForce(0,-100)
+    cars[2]:applyForce(0,-10)
   end
 
   camera:track(
@@ -97,7 +92,7 @@ function mod.draw()
   currentMap:draw()
 
   -- só para fins de debugar o objeto físico referente ao mapa atual
-  track:draw()
+  -- track:draw()
 
 
   for i=1,2 do
@@ -115,10 +110,12 @@ function mod.draw()
     love.graphics.line(px, py, px + -10*ax, py + -10*ay)
   end
 
+  currentMap:drawOverlay()
+
 end
 
 local function move_player()
-  local l = 50*math.sqrt(ax^2 + ay^2)
+  local l = 10*math.sqrt(ax^2 + ay^2)
   if l > 1e5 then return end
   print(ax*l, ay*l)
   cars[2].body:setLinearVelocity(-ax*l, -ay*l)
