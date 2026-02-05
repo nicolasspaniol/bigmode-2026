@@ -174,14 +174,16 @@ function Track:draw()
     table.insert(trackLine, mid.y)
   end
 
-  local lastSection = self.sections[#self.sections]
-  local lastMid = (lastSection.points[3] + lastSection.points[2]) / 2
-  table.insert(trackLine, lastMid.x)
-  table.insert(trackLine, lastMid.y)
+  if #self.sections > 0 then
+    local lastSection = self.sections[#self.sections]
+    local lastMid = (lastSection.points[3] + lastSection.points[2]) / 2
+    table.insert(trackLine, lastMid.x)
+    table.insert(trackLine, lastMid.y)
 
-  love.graphics.setColor(1,.5,.5)
-  love.graphics.line(unpack(trackLine))
-  love.graphics.setColor(1,1,1)
+    love.graphics.setColor(1,.5,.5)
+    love.graphics.line(unpack(trackLine))
+    love.graphics.setColor(1,1,1)
+  end
 end
 
 
