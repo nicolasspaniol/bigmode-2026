@@ -17,6 +17,36 @@ local Vector = require "vector.vector"
 local Track = {}
 
 
+-- Dado um triângulo formado pelos vetores a, b e c, retorna uma função que
+-- calcula as coordenadas baricêntricas de um ponto nesse triângulo (evitando
+-- repetir operações comuns a todos os pontos)
+local function barycentricFunction(a, b, c)
+    local v0 = b-a
+    local v1 = c-a
+
+    local d00 = v0:magSq()
+    local d01 = v0:dot(v1)
+    local d11 = v1:magSq()
+
+    local denom = d00 * d11 - d01 * d01
+
+    -- Triângulo não pode ter área nula
+    assert(math.abs(denom) > 1e-12)
+
+    return function(p)
+        local v2 = p-a
+        local d20 = v0:dot(v2)
+        local d21 = v1:dot(v2)
+
+        local v = (d11 * d20 - d01 * d21) / denom
+        local w = (d00 * d21 - d01 * d20) / denom
+        local u = 1 - v - w
+
+        return u, v, w
+    end
+end
+
+
 local function computeSections(path, width)
   -- Transforma o caminho em vetores pra facilitar
   local vertices = {}
@@ -51,29 +81,49 @@ local function computeSections(path, width)
   -- Mesmo esquema do primeiro segmento, mas com o último (seg. EF)
   addSegment(vertices[#vertices], vertices[#vertices] - vertices[#vertices - 1])
 
-  -- Com os segmentos já calculados, vamos construir as seções (trapézios):
+  -- Com os segmentos já calculados, vamos construir as seções (triângulos):
   local sections = {}
 
+  local totalLen = 0
   for i=1, #normalSegments - 2, 2 do
-    local shape = love.physics.newPolygonShape(
-      normalSegments[i].x,   normalSegments[i].y,
-      normalSegments[i+1].x, normalSegments[i+1].y,
-      normalSegments[i+3].x, normalSegments[i+3].y,
-      normalSegments[i+2].x, normalSegments[i+2].y
-    )
-    table.insert(sections, shape)
-    -- local g, h = -- TODO
-    -- table.insert(sections, {
-    --   shape = shape,
-    --   -- TODO
-    --   -- calcular os dois pontos (G e H) e a direção (normalizada) entre eles,
-    --   -- além do dot prod. de G e de H com essa "reta" que passa na origem
-    --   projectionLine = (h - g):norm(),
-    --   projectionBoundaries = {projeção(g, line), projeção(h, line) }
-    -- }
+    local g = (normalSegments[i] + normalSegments[i+1]) / 2
+    local h = (normalSegments[i+2] + normalSegments[i+3]) / 2
+
+    local currentTotalLen = totalLen
+    local len = (g - h):getmag()
+
+    local pointsUpper = { normalSegments[i], normalSegments[i+1], normalSegments[i+3] }
+    local pointsLower = { normalSegments[i], normalSegments[i+3], normalSegments[i+2] }
+
+    local barycentricUpper = barycentricFunction(unpack(pointsUpper))
+    local barycentricLower = barycentricFunction(unpack(pointsLower))
+
+    table.insert(sections, {
+      points = pointsUpper,
+      barycentric = barycentricUpper,
+      progress = function(u, v, w) -- Viva o garbage collector
+        return (currentTotalLen + w * len) / totalLen
+      end,
+    })
+    table.insert(sections, {
+      points = pointsLower,
+      barycentric = barycentricLower,
+      progress = function(u, v, w)
+        return (currentTotalLen + (v + w) * len) / totalLen
+      end,
+    })
+
+    totalLen = totalLen + len
   end
 
   return sections
+end
+
+
+-- Calcula, a partir das coordenadas baricêntricas de um ponto sobre um
+-- triângulo, se o ponto está contido no triângulo
+local function isInsideTriangle(u, v, w)
+  return u >= 0 and v >= 0 and w >= 0
 end
 
 
@@ -100,26 +150,38 @@ end
 --   a. '0' significa que o ponto está no extremo início da pista e
 --   b. '1' significa que o ponto está no extremo final da pista
 function Track:computeProgress(point)
-  for _, section in ipairs(self.sections) do
-    -- Verifica se o ponto está contido na seção
-    local isInside = section:testPoint(0, 0, 0, point:unpack())
-
-    if isInside then
-      -- Se sim, projeta o ponto na pista em si (a reta que atravessa o
-      -- trapézio) e calcula o progresso dentro daquela zona
-      --
-      -- TODO
-      break
+  for i, section in ipairs(self.sections) do
+    local u, v, w = section.barycentric(point)
+    if isInsideTriangle(u, v, w) then
+      return section.progress(u, v, w), i
     end
   end
 end
 
 
 function Track:draw()
+  local trackLine = {}
+
   for _, section in ipairs(self.sections) do
-    love.graphics.polygon("line", section:getPoints())
-    -- love.graphics.polygon
+    love.graphics.polygon(
+      "line",
+      section.points[1].x, section.points[1].y,
+      section.points[2].x, section.points[2].y,
+      section.points[3].x, section.points[3].y
+    )
+    local mid = (section.points[1] + section.points[2]) / 2
+    table.insert(trackLine, mid.x)
+    table.insert(trackLine, mid.y)
   end
+
+  local lastSection = self.sections[#self.sections]
+  local lastMid = (lastSection.points[3] + lastSection.points[2]) / 2
+  table.insert(trackLine, lastMid.x)
+  table.insert(trackLine, lastMid.y)
+
+  love.graphics.setColor(1,.5,.5)
+  love.graphics.line(unpack(trackLine))
+  love.graphics.setColor(1,1,1)
 end
 
 

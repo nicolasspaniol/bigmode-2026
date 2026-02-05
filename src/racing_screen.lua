@@ -108,12 +108,20 @@ function mod.draw()
 
   -- desenhar a flecha
   local px, py = cars[2]:getPosition()
-  ax, ay = aim()
+  local ax, ay = aim()
   if ax ~= 0 or ay ~= 0 then
     love.graphics.line(px, py, px + -10*ax, py + -10*ay)
   end
 
   currentMap:drawOverlay()
+  currentMap.track:draw()
+
+  -- Daqui pra baixo é UI --------------------------
+  love.graphics.reset()
+
+  -- só pra testar
+  local playerProgress = currentMap.track:computeProgress(Vector(cars[2]:getPosition()))
+  love.graphics.print(string.format("%.2f", playerProgress * 100) .. "%", 10, 10)
 end
 
 local function move_player()
