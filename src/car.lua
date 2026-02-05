@@ -39,7 +39,7 @@ end
 function Car:draw(drawHitbox, lineThickness)
   local cx, cy = self.body:getX(), self.body:getY()*0.7
   local w, h = self.image:getDimensions()
-  local sx, sy = (3*self.radius)/w, (3*self.radius)/w
+  local sx, sy = (self.radius)/w, (self.radius)/w
 
   if drawHitbox then
     love.graphics.circle("line", self.body:getX(), self.body:getY()*0.7, self.shape:getRadius(), lineThickness or 20)

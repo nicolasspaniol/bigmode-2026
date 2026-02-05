@@ -7,23 +7,52 @@ local scale = Vector(1, 1/.7)
 
 local t = 0
 
+local function replace(path, section, replacement)
+  local f = assert(io.open(path, "r"))
+  local content = f:read("*a")
+  f:close()
+
+  local marker = "--" .. section .. "--"
+
+  local new_content, n = content:gsub(
+    "(" .. marker .. ")",
+    replacement .. "%1"
+  )
+
+  if n == 0 then
+    error("marker not found: " .. marker)
+  end
+
+  f = assert(io.open(path, "w"))
+  f:write(new_content)
+  f:close()
+end
+
+local currentTool
+local currentToolName = ""
+
 local tools = {
   function()
-    print("-- COLLISION")
-    io.write("{")
+    currentToolName = "COLLISION"
     return function(x, y)
-      io.write(x .. "," .. y .. ",")
-      io.flush()
+      replace(
+        "data/" .. mapName .. ".lua",
+        "COLLISION",
+        x .. "," .. y .. "," .. "\n    "
+      )
     end
   end,
   function()
-    print("-- BUMPER")
+    currentToolName = "BUMPER"
     return function(x, y)
-      print("Bumper:new{x=" .. x .. ", y=" .. y .. "},")
+      replace(
+        "data/" .. mapName .. ".lua",
+        "OBJECTS",
+        "Bumper:new{x=" .. x .. ", y=" .. y .. "}," .. "\n    "
+      )
     end
   end
 }
-local currentTool
 
 -- LOAD -----------------------------------------
 function love.load(args)
@@ -71,6 +100,8 @@ function love.draw()
   if #(currentMap.collision or {}) > 2 then
     love.graphics.line(currentMap.collision)
   end
+
+  love.graphics.print(currentToolName, 10, 10)
 end
 
 -- MOUSEPRESSED -----------------------------------------
