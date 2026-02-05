@@ -7,10 +7,6 @@ return Map:new{
   overlayTexture = love.graphics.newImage("assets/map_blue_overlay.png"),
   clearColor = "#222034",
   objects = {
-    Bumper:new{x=876, y=230},
-    Bumper:new{x=873, y=149},
-    Bumper:new{x=584, y=108},
-    Bumper:new{x=693, y=94},
     --OBJECTS--
   },
   collision = {
