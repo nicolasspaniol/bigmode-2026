@@ -55,8 +55,8 @@ local function computeSections(path, width)
     table.insert(vertices, v)
   end
 
-  -- Segmentos que seguem a normal dos vértices da pista e formam os trapézios
-  -- (seg. AB, CD, EF), alternando entre os pontos à esquerda (vert. A) e à
+  -- Segmentos que seguem a normal dos vértices da pista (seg. AB, CD, EF) e
+  -- formam os triângulos, alternando entre os pontos à esquerda (vert. A) e à
   -- direita (vert. B)
   local normalSegments = {}
 
@@ -132,8 +132,8 @@ function Track:new(o)
 
   o.path = o.path or {}
   o.width = o.width or 10
-  -- As seções são os trapézios que formam o espaço jogável da pista
-  -- (trap. ABDC, CDFE)
+  -- As seções são os triângulos que formam o espaço jogável da pista
+  -- (tri. ACB, BCD)
   if #o.path >= 4 then
     o.sections = computeSections(o.path, o.width)
   else
