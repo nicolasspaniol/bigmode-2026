@@ -1,8 +1,10 @@
 local vector = require "vector.vector"
 
 local Car = {}
+local correctionFactor = 0.7
 
-function Car:new(world, x, y, restitutionValue, mass, linearDumping, radius)
+
+function Car:new(world, x, y, restitutionValue, mass, linearDumping)--, radius)
   restitutionValue = restitutionValue or 1
   mass = mass or 10
   linearDumping = linearDumping or 0.2
@@ -12,10 +14,13 @@ function Car:new(world, x, y, restitutionValue, mass, linearDumping, radius)
   self.__index = self
 
   object.image = love.graphics.newImage("assets/car.png")
-  if radius == nil then
-    w, h = object.image:getDimensions()
-    radius = w/3
-  end
+  -- if radius == nil then
+  --   w, h = object.image:getDimensions()
+  --   radius = w/3
+  -- end
+
+  local w, h = object.image:getDimensions()
+  radius = correctionFactor*math.min(w,h)/2
 
   object.radius = radius
   object.body = love.physics.newBody(world, x, y/0.7, "dynamic")
@@ -39,12 +44,14 @@ end
 function Car:draw(drawHitbox, lineThickness)
   local cx, cy = self.body:getX(), self.body:getY()*0.7
   local w, h = self.image:getDimensions()
-  local sx, sy = (self.radius)/w, (self.radius)/w
+  --local sx, sy = (self.radius)/w, (self.radius)/w
 
   if drawHitbox then
-    love.graphics.circle("line", self.body:getX(), self.body:getY()*0.7, self.shape:getRadius(), lineThickness or 20)
+    love.graphics.scale(1, 0.7)
+    love.graphics.circle("line", self.body:getX(), self.body:getY(), self.shape:getRadius(), lineThickness or 20)
+    love.graphics.scale(1, 1/0.7)
   end
-  love.graphics.draw(self.image, cx - 1.5*self.radius, cy - 2*self.radius, 0, sx, sy)
+  love.graphics.draw(self.image, cx + self.radius/correctionFactor - w, cy + 0.7*self.radius - h, 0, sx, sy)
 end
 
 function Car:getPosition()
