@@ -114,7 +114,6 @@ function mod.draw()
   end
 
   currentMap:drawOverlay()
-  currentMap.track:draw()
 
   -- Daqui pra baixo é UI --------------------------
   love.graphics.reset()
