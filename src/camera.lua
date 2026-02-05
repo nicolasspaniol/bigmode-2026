@@ -40,11 +40,15 @@ function Camera:update(dt)
 end
 
 
-function Camera:applyTransforms()
-  love.graphics.translate(self.halfWindowSize.x, self.halfWindowSize.y)
-  love.graphics.scale(math.exp(self.zoom))
+function Camera:transform()
+  local tr = love.math.newTransform()
+
+  tr:translate(self.halfWindowSize:unpack())
+  tr:scale(math.exp(self.zoom))
   local pos = self.pos()
-  love.graphics.translate(-pos.x, -pos.y)
+  tr:translate(-pos.x, -pos.y)
+
+  return tr
 end
 
 

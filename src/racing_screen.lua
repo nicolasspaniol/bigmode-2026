@@ -90,7 +90,7 @@ end
 
 
 function mod.draw()
-  camera:applyTransforms()
+  love.graphics.applyTransform(camera:transform())
 
   currentMap:draw()
 

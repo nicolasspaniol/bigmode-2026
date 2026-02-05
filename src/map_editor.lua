@@ -1,14 +1,21 @@
 local Vector = require "vector.vector"
 
-local currentMap
+local mapPath
+local map
 local mapName
 local mapSize
 local scale = Vector(1, 1/.7)
 
 local t = 0
 
-local function replace(path, section, replacement)
-  local f = assert(io.open(path, "r"))
+local currentTool
+local currentToolName = ""
+
+
+-- Substitui um marcador no arquivo do mapa por um trecho de código + esse mesmo
+-- marcador
+local function replace(section, replacement)
+  local f = assert(io.open(mapPath, "r"))
   local content = f:read("*a")
   f:close()
 
@@ -23,38 +30,34 @@ local function replace(path, section, replacement)
     error("marker not found: " .. marker)
   end
 
-  f = assert(io.open(path, "w"))
+  f = assert(io.open(mapPath, "w"))
   f:write(new_content)
   f:close()
 end
 
-local currentTool
-local currentToolName = ""
 
 local tools = {
   function()
     currentToolName = "COLLISION"
     return function(x, y)
-      replace(
-        "data/" .. mapName .. ".lua",
-        "COLLISION",
-        x .. "," .. y .. "," .. "\n    "
-      )
+      replace("COLLISION", x..","..y..",".."\n    ")
+    end
+  end,
+  function()
+    currentToolName = "TRACK"
+    return function(x, y)
+      replace("TRACK", x..","..y..",".."\n      ")
     end
   end,
   function()
     currentToolName = "BUMPER"
     return function(x, y)
-      replace(
-        "data/" .. mapName .. ".lua",
-        "OBJECTS",
-        "Bumper:new{x=" .. x .. ", y=" .. y .. "}," .. "\n    "
-      )
+      replace("OBJECTS", "Bumper:new{x="..x..", y="..y.."},".."\n    ")
     end
   end
 }
 
--- LOAD -----------------------------------------
+
 function love.load(args)
   love.graphics.setDefaultFilter("nearest", "nearest")
 
@@ -70,41 +73,37 @@ function love.load(args)
     scale = Vector(s, s/.7)
   end
 
-  currentMap = require("data." .. mapName)
+  map = require("data." .. mapName)
+  mapPath = "data/" .. mapName .. ".lua"
   currentTool = tools[1]()
 
-  mapSize = Vector(currentMap.texture:getDimensions())
+  mapSize = Vector(map.texture:getDimensions())
   local scaledMapSize = mapSize * scale
-  love.window.setMode(scaledMapSize.x, scaledMapSize.y)
+  love.window.setMode(scaledMapSize:unpack())
 end
 
--- UPDATE -----------------------------------------
+
 function love.update(dt)
   t = t + dt
-  if t > .1 then
-    t = t % .1
+  if t > .2 then
+    t = t % .2
     package.loaded["data." .. mapName] = nil
-    currentMap = require("data." .. mapName)
+    map = require("data." .. mapName)
   end
 end
 
--- DRAW -----------------------------------------
+
 function love.draw()
-  love.graphics.scale(scale.x, scale.y)
-  currentMap:draw()
+  love.graphics.scale(scale:unpack())
+  map:draw()
+  map:drawCollision()
+  map:drawTrack()
 
-  for _, obj in ipairs(currentMap.objects or {}) do
-    obj:draw()
-  end
-
-  if #(currentMap.collision or {}) > 2 then
-    love.graphics.line(currentMap.collision)
-  end
-
+  love.graphics.reset()
   love.graphics.print(currentToolName, 10, 10)
 end
 
--- MOUSEPRESSED -----------------------------------------
+
 function love.mousepressed(x, y, btn)
   x = math.floor(x / scale.x)
   y = math.floor(y / scale.y)
@@ -114,7 +113,7 @@ function love.mousepressed(x, y, btn)
   end
 end
 
--- KEYPRESSED -----------------------------------------
+
 function love.keypressed(key)
   -- Troca a ferramenta
   if ("123456789"):find(key) and tonumber(key) <= #tools then
