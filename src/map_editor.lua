@@ -49,6 +49,7 @@ function love.load(args)
   love.window.setMode(scaledMapSize.x, scaledMapSize.y)
 end
 
+-- UPDATE -----------------------------------------
 function love.update(dt)
   t = t + dt
   if t > .1 then
