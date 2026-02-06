@@ -1,4 +1,5 @@
 local vector = require "vector.vector"
+local Controller = require "src.controller"
 
 local BotController = Controller:new()
 

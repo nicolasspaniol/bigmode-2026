@@ -7,7 +7,6 @@ local function beginContact(firstFixture, secondFixture, collision)
   for i=1,#tbl do
     tbl[i] = i % 2 == 0 and tbl[i]*0.7 or tbl[i]
   end
-  print(unpack(tbl))
 end
 
 local function endContact(firstFixture, secondFixture, collision) end
