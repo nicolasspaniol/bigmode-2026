@@ -144,7 +144,7 @@ end
 function BotController:draw()
   local cx, cy = self.car:getPosition()
   local ex, ey = (self.lastDirection or vector(0, 0)):unpack()
-  love.graphics.line(cx, cy, cx + ex, (cy + ey))
+  love.graphics.line(cx, cy, cx + ex*50, (cy + ey*50))
 end
 
 return BotController
