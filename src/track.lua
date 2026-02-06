@@ -75,7 +75,7 @@ local function computeSections(path, width)
   for it=1, #vertices - 2 do
     local g, h, i = vertices[it], vertices[it+1], vertices[it+2]
     -- 'i-g' representa a direção média entre GH e HI
-    addSegment(h, i - g)
+    addSegment(h, (h - g):norm() + (i - h):norm())
   end
 
   -- Mesmo esquema do primeiro segmento, mas com o último (seg. EF)
@@ -152,7 +152,7 @@ end
 --   a. '0' significa que o ponto está no extremo início da pista e
 --   b. '1' significa que o ponto está no extremo final da pista
 function Track:computeProgress(point)
-  for i, section in ipairs(self.sections) do
+  for _, section in ipairs(self.sections) do
     local u, v, w = section.barycentric(point)
     if isInsideTriangle(u, v, w) then
       return section.progress(u, v, w)
@@ -162,7 +162,7 @@ end
 
 
 function Track:computeDirection(point)
-  for i, section in ipairs(self.sections) do
+  for _, section in ipairs(self.sections) do
     local u, v, w = section.barycentric(point)
     if isInsideTriangle(u, v, w) then
       return section.direction
