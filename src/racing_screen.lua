@@ -3,7 +3,7 @@ local Car = require "src.car"
 local Camera = require "src.camera"
 local Physics = require "src.physics"
 local Bumper = require "src.bumper_physics"
-local BotController = require "src.controllers"
+local BotController = require "src.controller"
 print(BotController)
 
 -- Variáveis locais
