@@ -2,7 +2,12 @@ local vector = require "vector.vector"
 
 local Controller = {}
 
-function Controller:new() end
+function Controller:new(o)
+  o = o or {}
+  setmetatable(o, self)
+  self.__index = self
+  return o
+end
 
 function Controller:setCar() end
 
@@ -14,21 +19,7 @@ function Controller:update(dt) end
 
 function Controller:draw() end
 
-local PlayerController = {}
-
-function PlayerController:new() end
-
-function PlayerController:setCar() end
-
-function PlayerController:getCar() end
-
-function PlayerController:setActiveState() end
-
-function PlayerController:update(dt) end
-
-function PlayerController:draw() end
-
-local BotController = {}
+local BotController = Controller:new()
 
 function BotController:new()
   local object = {}
