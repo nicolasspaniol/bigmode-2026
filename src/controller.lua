@@ -7,7 +7,7 @@ function Controller:new(o)
   o = o or {}
   setmetatable(o, self)
   self.__index = self
-  o.minimumForce, o.maximumForce = 30, 1000
+  o.minimumForce, o.maximumForce = 600, 1000
   return o
 end
 
@@ -17,7 +17,7 @@ end
 
 function Controller:moveCar(direction, strengthPercentage)
   local strength = self.minimumForce + strengthPercentage*(self.maximumForce - self.minimumForce)
-  direction = direction*strength
+  direction:setmag(strength)
   self.car:applyForce(direction:unpack())
 end
 

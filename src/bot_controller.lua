@@ -25,11 +25,11 @@ function BotController:getCar()
   return self.car
 end
 
-function Controller:moveCar(direction, strengthPercentage)
-  local strength = self.minimumForce + strengthPercentage*(self.maximumForce - self.minimumForce)
-  direction = direction*strength
-  self.car:applyForce(direction:unpack())
-end
+-- function Controller:moveCar(direction, strengthPercentage)
+--   local strength = self.minimumForce + strengthPercentage*(self.maximumForce - self.minimumForce)
+--   direction:setmag(strengthPercentage)
+--   self.car:applyForce(direction:unpack())
+-- end
 
 function BotController:setActiveState(isActive)
   self.active = isActive
