@@ -104,6 +104,7 @@ local function computeSections(path, width)
       progress = function(u, v, w) -- Viva o garbage collector
         return (currentTotalLen + w * len) / totalLen
       end,
+      direction = (h - g):norm()
     })
     table.insert(sections, {
       points = pointsLower,
@@ -111,6 +112,7 @@ local function computeSections(path, width)
       progress = function(u, v, w)
         return (currentTotalLen + (v + w) * len) / totalLen
       end,
+      direction = (h - g):norm()
     })
 
     totalLen = totalLen + len
@@ -153,7 +155,17 @@ function Track:computeProgress(point)
   for i, section in ipairs(self.sections) do
     local u, v, w = section.barycentric(point)
     if isInsideTriangle(u, v, w) then
-      return section.progress(u, v, w), i
+      return section.progress(u, v, w)
+    end
+  end
+end
+
+
+function Track:computeDirection(point)
+  for i, section in ipairs(self.sections) do
+    local u, v, w = section.barycentric(point)
+    if isInsideTriangle(u, v, w) then
+      return section.direction
     end
   end
 end
