@@ -53,7 +53,7 @@ function mod.update(dt)
   world:update(dt)
   camera:update(dt)
   for i=1,#bots do
-    local botProgress = currentMap.track:computeProgress(Vector(bots[i]:getCar():getPosition()))
+    local botProgress = currentMap.track:computeDirection(Vector(bots[i]:getCar():getPosition()))
     bots[i]:update(dt, track.fixture, nil, botProgress)
   end
   if love.keyboard.isDown("a") then
@@ -129,6 +129,10 @@ function mod.draw()
   local ax, ay = aim()
   if ax ~= 0 or ay ~= 0 then
     love.graphics.line(px, py, px + -10*ax, py + -10*ay)
+  end
+
+  for i=1,#bots do
+    bots[i]:draw()
   end
 
   currentMap:drawOverlay()

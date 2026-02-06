@@ -51,15 +51,15 @@ end
 
 -- returns true if the firstPoint is closer to both edge vertices than the secondPoint
 -- firstPoint and secondPoint must be vectors
-local function compareDistancesToEdge(edge, firstPoint, secondPoint)
-  local x1, y1, x2, y2 = edge:getPoints()
-  local firstEdgePoint, secondEdgePoint = vector(x1, y1), vector(x2, y2)
-  firstGreatestDistance = math.max((firstEdgePoint - firstPoint):getmag(), (secondEdgePoint - firstPoint):getmag())
-  secondSmallestDistance = math.min((firstEdgePoint - secondPoint):getmag(), (secondEdgePoint - secondPoint):getmag())
+-- local function compareDistancesToEdge(edge, firstPoint, secondPoint)
+--   local x1, y1, x2, y2 = edge:getPoints()
+--   local firstEdgePoint, secondEdgePoint = vector(x1, y1), vector(x2, y2)
+--   firstGreatestDistance = math.max((firstEdgePoint - firstPoint):getmag(), (secondEdgePoint - firstPoint):getmag())
+--   secondSmallestDistance = math.min((firstEdgePoint - secondPoint):getmag(), (secondEdgePoint - secondPoint):getmag())
 
-  
-  return false
-end
+
+--   return false
+-- end
 
 -- this function will cast a ray going from the bot car center
 -- towards the direction given by the vector, looking for contact
@@ -75,14 +75,14 @@ local function castRay(self, fixture, rayVector)
   local closestHit = {0, 0, 1e16}
   for i=1,childCount do
     local childEdge = trackShape:getChildEdge(i)
-    local goingForward = false
+
     --print(i, childEdge:getPoints(), goingForward)
-    if not goingForward then
-      local xn, yn, fraction = fixture:rayCast(cx, cy/0.7, ex, ey/0.7, maxFactor, i)
-      if fraction and fraction <= closestHit[3] then
-        closestHit = {xn, yn, fraction}
-      end
+
+    local xn, yn, fraction = fixture:rayCast(cx, cy/0.7, ex, ey/0.7, maxFactor, i)
+    if fraction and fraction <= closestHit[3] then
+      closestHit = {xn, yn*0.7, fraction}
     end
+
   end
 
   return closestHit
@@ -90,7 +90,7 @@ end
 
 -- rayCount is used to decide how many directions the bot will
 -- test for when choosing the best one to move the car towards
-local function decideBestDirection(self, currentTrackFixture, rayCount, progress)
+local function decideBestDirection(self, currentTrackFixture, rayCount, direction)
   local rayCount = rayCount or 16
   -- remember that the track shape must be a ChainShape
   local rayLength = 1 -- setting as variable just for the sake of mantainability
@@ -99,10 +99,10 @@ local function decideBestDirection(self, currentTrackFixture, rayCount, progress
   local farthestRay = {}
   local currentHighestFactor = 0
   local startAngle = 0
-  if self.lastDirection then
+  if direction then
     angleStep = 1*math.pi / rayCount
-    self.lastDirection = self.lastDirection:norm()
-    startAngle = math.acos(self.lastDirection.y) - 0.5*math.pi
+    --self.lastDirection = self.lastDirection:norm()
+    startAngle = math.acos(direction.y) - 0.5*math.pi
   end
   for i=1,rayCount do
     local currentAngle = startAngle + angleStep * (i - 1)
@@ -118,7 +118,7 @@ local function decideBestDirection(self, currentTrackFixture, rayCount, progress
   return farthestRay:clone()
 end
 
-function BotController:update(dt, currentTrackFixture, rayCount, trackProgress)
+function BotController:update(dt, currentTrackFixture, rayCount, direction)
   if not self.active then return end
 
   self.cooldownElapsedTime = self.cooldownElapsedTime + dt
@@ -126,12 +126,12 @@ function BotController:update(dt, currentTrackFixture, rayCount, trackProgress)
   self.cooldownElapsedTime = 0
   self.randomTimeNoise = 0.5 - math.random()
 
-  local directionVector = decideBestDirection(self, currentTrackFixture, rayCount, progress)
+  local directionVector = decideBestDirection(self, currentTrackFixture, rayCount, direction)
   self.lastDirection = directionVector
 
-  local cx, cy = self.car:getPosition()
-  self.previousPositions[#self.previousPositions + 1] = vector(cx, cy/0.7)
-  self.previousProgresses[#self.previousProgresses + 1] = progress
+  -- local cx, cy = self.car:getPosition()
+  -- self.previousPositions[#self.previousPositions + 1] = vector(cx, cy/0.7)
+  -- self.previousProgresses[#self.previousProgresses + 1] = progress
 
   local randomStrength = (30 + 20*math.random())/directionVector:getmag()
   directionVector = 50*directionVector*randomStrength
@@ -142,7 +142,9 @@ function BotController:update(dt, currentTrackFixture, rayCount, trackProgress)
 end
 
 function BotController:draw()
-
+  local cx, cy = self.car:getPosition()
+  local ex, ey = (self.lastDirection or vector(0, 0)):unpack()
+  love.graphics.line(cx, cy, cx + ex, (cy + ey))
 end
 
 return BotController
