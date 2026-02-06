@@ -3,7 +3,7 @@ local Car = require "src.car"
 local Camera = require "src.camera"
 local Physics = require "src.physics"
 local Bumper = require "src.bumper_physics"
-local BotController = require "src.controller"
+local BotController = require "src.bot_controller"
 print(BotController)
 
 -- Variáveis locais
@@ -63,10 +63,10 @@ function mod.update(dt)
     cars[2]:applyForce(10,0)
   end
   if love.keyboard.isDown("s") then
-    cars[2]:applyForce(0,10)
+    cars[2]:applyForce(0,10/0.7)
   end
   if love.keyboard.isDown("w") then
-    cars[2]:applyForce(0,-10)
+    cars[2]:applyForce(0,-10/0.7)
   end
 
   local playerPosition = Vector(cars[2]:getPosition())

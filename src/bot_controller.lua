@@ -24,7 +24,11 @@ function BotController:getCar()
   return self.car
 end
 
-function BotController:applyForce() end
+function Controller:moveCar(direction, strengthPercentage)
+  local strength = self.minimumForce + strengthPercentage*(self.maximumForce - self.minimumForce)
+  direction = direction*strength
+  self.car:applyForce(direction:unpack())
+end
 
 function BotController:setActiveState(isActive)
   self.active = isActive
@@ -75,7 +79,6 @@ local function decideBestDirection(self, currentTrackFixture, rayCount, directio
     local rayCastValues = castRay(self, currentTrackFixture, rayVector)
     if rayCastValues[3] >= currentHighestFactor then
       farthestRay = rayVector:clone()
-
       currentHighestFactor = rayCastValues[3]
     end
   end
@@ -94,11 +97,8 @@ function BotController:update(dt, currentTrackFixture, rayCount, direction)
   local directionVector = decideBestDirection(self, currentTrackFixture, rayCount, direction)
   self.lastDirection = directionVector
 
-  local randomStrength = (30 + 20*math.random())/directionVector:getmag()
-  directionVector = 50*directionVector*randomStrength
-  directionVector.y = directionVector.y/0.7
-
-  self.car:applyForce(directionVector:unpack())
+  local randomStrength = math.random()
+  self:moveCar(directionVector, randomStrength)
 end
 
 function BotController:draw()

@@ -34,7 +34,7 @@ function Car:new(world, x, y, restitutionValue, mass, linearDumping)--, radius)
 end
 
 function Car:applyForce(x, y)
-  self.body:applyForce(x, y)
+  self.body:applyForce(x, y/0.7)
 end
 
 function Car:applyImpulse(x,y)
