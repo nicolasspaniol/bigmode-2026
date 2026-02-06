@@ -14,14 +14,16 @@ local currentMap
 local camera = Camera:new{zoom=1.2}
 local world = Physics.newWorld()
 local track, cars, line = {}, {}, {}
-local bot1 = {}
+local bots = {}
 
 -- Métodos
 
 function mod.load()
   -- O 'require' precisa ser aqui pra textura n ficar borrada
   currentMap = require "data.map_blue"
-  bot1 = BotController:new()
+  for i=1,3 do
+    bots[i] = BotController:new()
+  end
 
   --love.mouse.setVisible(false)
 
@@ -31,8 +33,15 @@ function mod.load()
 
   cars[1] = Car:new(world, 400, 100, 1, nil, 0.4)
   cars[2] = Car:new(world, 300, 100, 1, nil, 0.4)
-  bot1:setCar(cars[1])
-  bot1:setActiveState(true)
+  cars[3] = Car:new(world, 400, 110, 1, nil, 0.4)
+  cars[4] = Car:new(world, 350, 100, 1, nil, 0.4)
+  bots[1]:setCar(cars[1])
+  bots[1]:setActiveState(true)
+
+  bots[2]:setCar(cars[3])
+  bots[3]:setCar(cars[4])
+  bots[2]:setActiveState(true)
+  bots[3]:setActiveState(true)
 
   obstacles = {}
   for i=1,#currentMap.objects do
@@ -43,8 +52,10 @@ end
 function mod.update(dt)
   world:update(dt)
   camera:update(dt)
-  bot1:update(dt, track.fixture)
-
+  for i=1,#bots do
+    local botProgress = currentMap.track:computeProgress(Vector(bots[i]:getCar():getPosition()))
+    bots[i]:update(dt, track.fixture, nil, botProgress)
+  end
   if love.keyboard.isDown("a") then
     cars[2]:applyForce(-10,0)
   end
@@ -105,7 +116,7 @@ function mod.draw()
   -- track:draw()
 
 
-  for i=1,2 do
+  for i=1,#cars do
     cars[i]:draw()
   end
 
@@ -131,10 +142,11 @@ function mod.draw()
 end
 
 local function move_player()
-  local l = 10*math.sqrt(ax^2 + ay^2)
+  local l = 500 + 80*math.sqrt(ax^2 + ay^2)
+  print(math.sqrt(ax^2 + ay^2))
   if l > 1e5 then return end
   print(ax*l, ay*l)
-  cars[2].body:setLinearVelocity(-ax*l, -ay*l)
+  cars[2]:applyForce(-ax*l, -ay*l/0.7)
 end
 
 function love.mousereleased(_, _, btn)
