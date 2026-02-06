@@ -3,6 +3,8 @@ local Car = require "src.car"
 local Camera = require "src.camera"
 local Physics = require "src.physics"
 local Bumper = require "src.bumper_physics"
+local BotController = require "src.controllers"
+print(BotController)
 
 -- Variáveis locais
 
@@ -12,12 +14,14 @@ local currentMap
 local camera = Camera:new{zoom=1.2}
 local world = Physics.newWorld()
 local track, cars, line = {}, {}, {}
+local bot1 = {}
 
 -- Métodos
 
 function mod.load()
   -- O 'require' precisa ser aqui pra textura n ficar borrada
   currentMap = require "data.map_blue"
+  bot1 = BotController:new()
 
   --love.mouse.setVisible(false)
 
@@ -27,6 +31,8 @@ function mod.load()
 
   cars[1] = Car:new(world, 400, 100, 1, nil, 0.4)
   cars[2] = Car:new(world, 300, 100, 1, nil, 0.4)
+  bot1:setCar(cars[1])
+  bot1:setActiveState(true)
 
   obstacles = {}
   for i=1,#currentMap.objects do
@@ -37,6 +43,7 @@ end
 function mod.update(dt)
   world:update(dt)
   camera:update(dt)
+  bot1:update(dt, track.fixture)
 
   if love.keyboard.isDown("a") then
     cars[2]:applyForce(-10,0)
