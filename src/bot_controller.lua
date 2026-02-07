@@ -38,9 +38,18 @@ end
 -- this function will cast a ray going from the bot car center
 -- towards the direction given by the vector, looking for contact
 -- with the fixture "main" body
-local function castRay(self, fixture, rayVector)
-  local trackShape = fixture:getShape()
-  local childCount = trackShape:getChildCount()
+local function castRay(self, fixtures, rayVector)
+  local allChildEdges = {}
+  local childCount = 0
+  for i=1,#fixtures do
+    local thisTrackShape = fixtures[i]:getShape()
+    local thisChildCount = trackShape:getChildCount()
+    for j=1,thiChildCount do
+      allChildEdges[#allChildEdges + 1] = trackShape:getChildEdge(j)
+    end
+  end
+  childCount = #allChildEdges
+
   local cx, cy = self.car:getPosition()
 
   local ex, ey = cx + rayVector.x, cy + rayVector.y
@@ -48,7 +57,7 @@ local function castRay(self, fixture, rayVector)
 
   local closestHit = {0, 0, 1e16}
   for i=1,childCount do
-    local childEdge = trackShape:getChildEdge(i)
+    local childEdge = allChildEdges[i]
     local xn, yn, fraction = fixture:rayCast(cx, cy/0.7, ex, ey/0.7, maxFactor, i)
     if fraction and fraction <= closestHit[3] then
       closestHit = {xn, yn*0.7, fraction}
@@ -60,7 +69,7 @@ end
 
 -- rayCount is used to decide how many directions the bot will
 -- test for when choosing the best one to move the car towards
-local function decideBestDirection(self, currentTrackFixture, rayCount, direction)
+local function decideBestDirection(self, fixtures, rayCount, direction)
   local rayCount = rayCount or 16
   -- remember that the track shape must be a ChainShape
   local rayLength = 1 -- setting as variable just for the sake of mantainability
@@ -77,7 +86,7 @@ local function decideBestDirection(self, currentTrackFixture, rayCount, directio
   for i=1,rayCount do
     local currentAngle = startAngle + angleStep * (i - 1)
     local rayVector = rayLength*vector(math.cos(currentAngle), math.sin(currentAngle))
-    local rayCastValues = castRay(self, currentTrackFixture, rayVector)
+    local rayCastValues = castRay(self, fixtures, rayVector)
     if rayCastValues[3] >= currentHighestFactor then
       farthestRay = rayVector:clone()
       currentHighestFactor = rayCastValues[3]
@@ -87,7 +96,7 @@ local function decideBestDirection(self, currentTrackFixture, rayCount, directio
   return farthestRay:clone()
 end
 
-function BotController:update(dt, currentTrackFixture, rayCount, direction)
+function BotController:update(dt, fixtures, rayCount, direction)
   if not self.active then return end
 
   self.cooldownElapsedTime = self.cooldownElapsedTime + dt
@@ -95,7 +104,7 @@ function BotController:update(dt, currentTrackFixture, rayCount, direction)
   self.cooldownElapsedTime = 0
   self.randomTimeNoise = 0.5 - math.random()
 
-  local directionVector = decideBestDirection(self, currentTrackFixture, rayCount, direction)
+  local directionVector = decideBestDirection(self, fixtures, rayCount, direction)
   self.lastDirection = directionVector
 
   local randomStrength = math.random()
