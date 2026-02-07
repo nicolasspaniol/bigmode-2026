@@ -12,6 +12,8 @@ local Ice = require "src.ices"
 
 local mod = {}
 
+-- local font = love.graphics.newFont()
+
 mod.isPaused = false
 local canvas = love.graphics.newCanvas()
 local shader = love.graphics.newShader[[
@@ -189,13 +191,13 @@ function mod.draw()
   round:draw()
 
   local scoreboard =
-    "1 " .. round:getScoreboard()[1].name .. "\n" ..
-    "2 " .. round:getScoreboard()[2].name .. "\n" ..
-    "3 " .. round:getScoreboard()[3].name .. "\n" ..
-    "4 " .. round:getScoreboard()[4].name .. "\n"
+    "1. " .. round:getScoreboard()[1].name .. "\n" ..
+    "2. " .. round:getScoreboard()[2].name .. "\n" ..
+    "3. " .. round:getScoreboard()[3].name .. "\n" ..
+    "4. " .. round:getScoreboard()[4].name .. "\n"
 
   local w, h = love.window.getMode()
-  love.graphics.print(scoreboard, w - 100, h + 50)
+  love.graphics.print(scoreboard, w - 90, 10, 0, 1.5, 1.5)
 
   love.graphics.setCanvas()
   love.graphics.setColor(1,1,1,1)

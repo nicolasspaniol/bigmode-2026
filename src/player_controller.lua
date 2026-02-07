@@ -82,10 +82,11 @@ function PlayerController:drawBar()
   local offset = (1 - self.percentage) * 90
 
   local w, h = love.window.getMode()
-  love.graphics.setColor(1,1,1,.5)
+  love.graphics.setColor(1,1,1,.4)
   love.graphics.rectangle("fill", w - 40, h - 100, 30, 90)
   love.graphics.setColor(.1,.8,.3,1)
   love.graphics.rectangle("fill", w - 40, h - 100 + offset, 30, 90 - offset)
+  love.graphics.setColor(1,1,1,1)
 end
 
 
