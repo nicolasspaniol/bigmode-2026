@@ -144,12 +144,12 @@ function mod.draw()
     return Vector(a:getPosition()).y < Vector(b:getPosition()).y
   end)
 
-  for i=1,#cars do
-    cars[i]:draw()
-  end
-
   for i=1,#currentMap.objects do
     obstacles[i]:draw()
+  end
+
+  for i=1,#cars do
+    cars[i]:draw()
   end
 
   for _, controller in ipairs(controllers) do
