@@ -4,7 +4,7 @@ local Car = {}
 local correctionFactor = 0.7
 
 
-function Car:new(world, x, y, restitutionValue, mass, linearDumping, radius, spriteIndex, name)
+function Car:new(world, x, y, restitutionValue, mass, linearDumping, radius, spriteIndex, name, color)
   restitutionValue = restitutionValue or 1
   mass = mass or 10
   linearDumping = linearDumping or 0.2
@@ -15,6 +15,8 @@ function Car:new(world, x, y, restitutionValue, mass, linearDumping, radius, spr
   self.__index = self
 
   object.name = name
+  table.insert(color, 1)
+  object.color = color
   object.image = love.graphics.newImage("assets/car.png")
   object.leftQuad = love.graphics.newQuad(24, 24 * spriteIndex, 24, 24, 48, 96)
   object.rightQuad = love.graphics.newQuad(0, 24 * spriteIndex, 24, 24, 48, 96)
@@ -28,8 +30,6 @@ function Car:new(world, x, y, restitutionValue, mass, linearDumping, radius, spr
 
   object.radius = radius
   object.body = love.physics.newBody(world, x, y/0.7, "dynamic")
-
-  print(radius)
 
   object.body:setMass(mass)
   object.body:setLinearDamping(linearDumping)

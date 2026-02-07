@@ -7,12 +7,13 @@ local BotController = require "src.bot_controller"
 local PlayerController = require "src.player_controller"
 local Round = require "src.round"
 local Ice = require "src.ices"
+local util = require "src.util"
 
 -- Variáveis locais
 
 local mod = {}
 
--- local font = love.graphics.newFont()
+local font = love.graphics.newFont("assets/pixelated_simple.ttf")
 
 mod.isPaused = false
 local canvas = love.graphics.newCanvas()
@@ -54,7 +55,7 @@ function drawShader()
 end
 
 local currentMap
-local camera = Camera:new{zoom=1.2}
+local camera
 local world = Physics.newWorld()
 local track, track2, cars, ices = {}, {}, {}, {}
 local controllers = {}
@@ -79,15 +80,14 @@ function mod.load()
 
 
   ices = {Ice:new(world, 800, 108)}
-  camera:load()
 
   track[1] = Physics.pointsToBody(world, currentMap.collision[1])
   track[2] = Physics.pointsToBody(world, currentMap.collision[2])
 
-  cars[1] = Car:new(world, 600, 110, 1, nil, 0.4, nil, 0, "Red")
-  cars[2] = Car:new(world, 700, 100, 1, nil, 0.4, nil, 1, "You")
-  cars[3] = Car:new(world, 800, 110, 1, nil, 0.4, nil, 2, "Blue")
-  cars[4] = Car:new(world, 750, 110, 1, nil, 0.4, nil, 3, "Green")
+  cars[1] = Car:new(world, 600, 110, 1, nil, 0.4, nil, 0, "Red", {util.hexToRgb("#c12458")})
+  cars[2] = Car:new(world, 700, 100, 1, nil, 0.4, nil, 1, "You", {util.hexToRgb("#ffffff")})
+  cars[3] = Car:new(world, 800, 110, 1, nil, 0.4, nil, 2, "Blue", {util.hexToRgb("#1831a7")})
+  cars[4] = Car:new(world, 750, 110, 1, nil, 0.4, nil, 3, "Green", {util.hexToRgb("#005f41")})
   controllers[1]:setCar(cars[1])
   controllers[1]:setActiveState(true)
   controllers[2]:setCar(cars[3])
@@ -102,6 +102,9 @@ function mod.load()
 
   playerCar = cars[2]
   playerController = PlayerController:new{ car = playerCar }
+
+  camera = Camera:new{zoom=1.2, startingPos=Vector(playerCar:getPosition())}
+  camera:load()
 
   for _, car in ipairs(cars) do
     round:registerCar(car)
@@ -124,9 +127,7 @@ function mod.update(dt)
 
   round:update(dt)
 
-  camera:track(
-    playerPosition + playerLinearVelocity / 2
-  )
+  camera:track(playerPosition + playerLinearVelocity / 2)
 end
 
 function mod.pause()
@@ -172,8 +173,6 @@ function mod.draw()
     controller:draw()
   end
 
-  -- currentMap:drawOverlay()
-
   if not mod.isPaused then
     playerController:draw()
   end
@@ -181,23 +180,24 @@ function mod.draw()
   -- Daqui pra baixo é UI --------------------------
   love.graphics.reset()
   love.graphics.setCanvas(canvas)
+  love.graphics.setFont(font)
 
   -- só pra testar
   local playerProgress = currentMap.track:computeProgress(Vector(playerCar:getPosition()))
-  love.graphics.print(string.format("%.2f", (playerProgress or 0) * 100) .. "%", 10, 10)
+  love.graphics.print(string.format("Progress %.0f", (playerProgress or 0) * 100) .. "%", 10, 10)
 
   playerController:drawBar()
 
   round:draw()
 
-  local scoreboard =
-    "1. " .. round:getScoreboard()[1].name .. "\n" ..
-    "2. " .. round:getScoreboard()[2].name .. "\n" ..
-    "3. " .. round:getScoreboard()[3].name .. "\n" ..
-    "4. " .. round:getScoreboard()[4].name .. "\n"
-
   local w, h = love.window.getMode()
-  love.graphics.print(scoreboard, w - 90, 10, 0, 1.5, 1.5)
+
+  love.graphics.print("Scoreboard:", w - 150, 10)
+  for i, car in ipairs(round:getScoreboard()) do
+    local color = car.color
+    love.graphics.setColor(color)
+    love.graphics.print(tostring(i) .. ". " .. car.name, w - 150, 10 + 15 * i)
+  end
 
   love.graphics.setCanvas()
   love.graphics.setColor(1,1,1,1)

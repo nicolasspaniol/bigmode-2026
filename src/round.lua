@@ -129,15 +129,7 @@ function Round:update(dt)
 end
 
 function Round:draw()
-  --love.graphics.print(self.currentLap,
-                      -- tostring(self.reachedMarks[1][1]) .. ", " ..
-                      -- tostring(self.reachedMarks[1][2]) .. ", " ..
-                      -- tostring(self.reachedMarks[1][3]) .. ", " ..
-                      -- tostring(self.reachedMarks[1][4]) .. ", " ..
-                      -- tostring(self.reachedMarks[1][5]) .. ", " ..
-                      -- tostring(self.reachedMarks[1][6]) .. ", " ..
-                      --self.registeredLaps[1],
-                      --100, 10)
+  love.graphics.print("Lap " .. (self.currentLap + 1) .. "/3", 10, 30)
 end
 
 return Round
