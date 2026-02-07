@@ -19,10 +19,10 @@ end
 
 
 function PlayerController:update(dt)
-  local mouseDown = love.mouse.isDown(1) or love.keyboard.isDown(",")
+  local mouseisDownNow = love.mouse.isDown(1) or love.keyboard.isDown(",")
 
-  if mouseDown ~= self.mouseIsDown then
-    self.mouseIsDown = mouseDown
+  if mouseisDownNow ~= self.mouseIsDown then
+    self.mouseIsDown = mouseisDownNow
 
     -- Acabou de soltar o mouse
     if not self.mouseIsDown then
@@ -46,8 +46,7 @@ end
 function PlayerController:draw()
   if self.mouseIsDown then
     local mousePosition = Vector(love.mouse:getPosition())
-    local direction = mousePosition - self.pivot
-    direction = (direction / 5):limit(maxArrowLength)
+    local direction = ((mousePosition - self.pivot) / 5):limit(maxArrowLength)
     local carPosition = Vector(self.car:getPosition())
     local endpoint = carPosition - direction
 

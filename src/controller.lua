@@ -7,7 +7,7 @@ function Controller:new(o)
   o = o or {}
   setmetatable(o, self)
   self.__index = self
-  o.minimumForce, o.maximumForce = 600, 1000
+  o.minimumForce, o.maximumForce = 600, 2000
   return o
 end
 

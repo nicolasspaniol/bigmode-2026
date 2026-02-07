@@ -16,6 +16,7 @@ local world = Physics.newWorld()
 local track, cars, line = {}, {}, {}
 local controllers = {}
 local playerController
+local playerCar
 
 -- Métodos
 
@@ -51,7 +52,8 @@ function mod.load()
     obstacles[i] = Bumper:new(world, currentMap.objects[i])
   end
 
-  playerController = PlayerController:new{ car = cars[2] }
+  playerCar = cars[2]
+  playerController = PlayerController:new{ car = playerCar }
 end
 
 function mod.update(dt)
@@ -63,8 +65,8 @@ function mod.update(dt)
   end
   playerController:update(dt)
 
-  local playerPosition = Vector(cars[2]:getPosition())
-  local playerLinearVelocity = Vector(cars[2]:getLinearVelocity())
+  local playerPosition = Vector(playerCar:getPosition())
+  local playerLinearVelocity = Vector(playerCar:getLinearVelocity())
   camera:track(
     playerPosition + playerLinearVelocity / 2
   )
@@ -77,6 +79,10 @@ function mod.draw()
 
   -- só para fins de debugar o objeto físico referente ao mapa atual
   -- track:draw()
+
+  table.sort(cars, function(a, b)
+    return Vector(a:getPosition()).y < Vector(b:getPosition()).y
+  end)
 
   for i=1,#cars do
     cars[i]:draw()
@@ -97,7 +103,7 @@ function mod.draw()
   love.graphics.reset()
 
   -- só pra testar
-  local playerProgress = currentMap.track:computeProgress(Vector(cars[2]:getPosition()))
+  local playerProgress = currentMap.track:computeProgress(Vector(playerCar:getPosition()))
   love.graphics.print(string.format("%.2f", playerProgress * 100) .. "%", 10, 10)
 end
 
