@@ -14,6 +14,7 @@ function PlayerController:new(o)
   o.arrowTexture = love.graphics.newImage("assets/arrows.png")
   o.arrowCanvas = love.graphics.newCanvas(14, 30)
   o.strength = 0
+  o.percentage = 1
 
   setmetatable(o, self)
   self.__index = self
@@ -33,23 +34,26 @@ function PlayerController:update(dt)
       local direction = self.pivot - mousePosition
       direction = direction / 5
 
-      if direction:getmag() > 0 then
+      if direction:getmag() > 0 and self.percentage == 1 then
         local strength = math.min(direction:getmag() / maxArrowLength, 1)
         self:moveCar(direction, strength)
+        self.percentage = 0
       end
     end
 
     self.pivot = Vector(love.mouse:getPosition())
   end
+
+  self.percentage = math.min(self.percentage + dt, 1)
 end
 
 
+-- Mira
 function PlayerController:draw()
   if self.mouseIsDown then
     local mousePosition = Vector(love.mouse:getPosition())
     local direction = ((mousePosition - self.pivot) / 5):limit(maxArrowLength)
     local carPosition = Vector(self.car:getPosition())
-    local endpoint = carPosition - direction
 
     local strength = math.min(direction:getmag() / maxArrowLength, 1)
     local strengthLevel = math.floor(strength * 4.99999)
@@ -62,9 +66,26 @@ function PlayerController:draw()
       7, 45
     )
 
-    -- love.graphics.line(carPosition.x, carPosition.y, endpoint.x, endpoint.y)
+    if self.percentage < 1 then
+      love.graphics.setColor(1,1,1,.5)
+    end
+
     love.graphics.draw(self.arrowTexture, quad, transform)
+
+    love.graphics.setColor(1,1,1,1)
   end
+end
+
+
+-- Barra de carregamento
+function PlayerController:drawBar()
+  local offset = (1 - self.percentage) * 90
+
+  local w, h = love.window.getMode()
+  love.graphics.setColor(1,1,1,.5)
+  love.graphics.rectangle("fill", w - 40, h - 100, 30, 90)
+  love.graphics.setColor(.1,.8,.3,1)
+  love.graphics.rectangle("fill", w - 40, h - 100 + offset, 30, 90 - offset)
 end
 
 

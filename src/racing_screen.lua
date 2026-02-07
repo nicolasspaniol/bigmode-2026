@@ -156,16 +156,19 @@ function mod.draw()
     controller:draw()
   end
 
-  currentMap:drawOverlay()
+  -- currentMap:drawOverlay()
 
   playerController:draw()
 
   -- Daqui pra baixo é UI --------------------------
   love.graphics.reset()
+  love.graphics.setCanvas(canvas)
 
   -- só pra testar
   local playerProgress = currentMap.track:computeProgress(Vector(playerCar:getPosition()))
   love.graphics.print(string.format("%.2f", (playerProgress or 0) * 100) .. "%", 10, 10)
+
+  playerController:drawBar()
 
   round:draw()
 
