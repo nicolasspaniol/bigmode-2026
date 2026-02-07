@@ -1,2 +1,2 @@
-require "src.game"
--- require "src.map_editor"
+-- require "src.game"
+require "src.map_editor"

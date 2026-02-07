@@ -26,14 +26,18 @@ end
 
 
 function Map:drawCollision()
-  local l = #self.collision
-  if l >= 4 then
-    love.graphics.line(self.collision)
-    -- Completa o polígono
-    love.graphics.line(
-      self.collision[l-1], self.collision[l-2],
-      self.collision[1], self.collision[2]
-    )
+  for _, wall in ipairs(self.collision) do
+    local l = #wall
+    if l >= 4 then
+      love.graphics.setColor(0,0,1)
+      love.graphics.line(wall)
+      -- Completa o polígono
+      -- love.graphics.line(
+      --   wall[l], wall[l-1],
+      --   wall[1], wall[2]
+      -- )
+      love.graphics.setColor(1,1,1)
+    end
   end
 end
 
