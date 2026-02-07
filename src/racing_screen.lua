@@ -11,6 +11,45 @@ local Round = require "src.round"
 
 local mod = {}
 
+mod.isPaused = false
+local canvas = love.graphics.newCanvas()
+local shader = love.graphics.newShader[[
+    extern vec2 direction;
+    extern number radius;
+    vec4 effect(vec4 color, Image texture, vec2 tc, vec2 _) {
+      vec4 c = vec4(0.0);
+
+      for (float i = -radius; i <= radius; i += 1.0)
+      {
+        c += Texel(texture, tc + i * direction);
+      }
+      return c / (2.0 * radius + 1.0) * color;
+    }]]
+function drawShader()
+  love.graphics.setShader(shader)
+  shaderCanvas = love.graphics.newCanvas()
+
+  love.graphics.setCanvas(shaderCanvas)
+  local directions = {
+    {0, 1 / love.graphics.getHeight()},
+    {1 / love.graphics.getWidth(), 0}
+  }
+
+  for i=1,4 do
+    shader:send('direction', directions[i % 2 + 1])
+    shader:send('radius', math.floor(5 + .5))
+    love.graphics.draw(canvas, 0,0)
+    love.graphics.setCanvas(canvas)
+    love.graphics.draw(shaderCanvas, 0,0)
+    love.graphics.setCanvas(shaderCanvas)
+    love.graphics.clear(0,0,0,0)
+  end
+
+  love.graphics.setCanvas()
+  love.graphics.draw(canvas, 0,0)
+  love.graphics.setShader()
+end
+
 local currentMap
 local camera = Camera:new{zoom=1.2}
 local world = Physics.newWorld()
@@ -62,6 +101,8 @@ function mod.load()
 end
 
 function mod.update(dt)
+  if mod.isPaused then return end
+
   world:update(dt)
   camera:update(dt)
   for i=1,#controllers do
@@ -80,8 +121,18 @@ function mod.update(dt)
   )
 end
 
+function mod.pause()
+  mod.isPaused = not mod.isPaused
+end
+
 function mod.draw()
+  love.graphics.setCanvas(canvas)
+  love.graphics.clear(0, 0, 0, 0)
+  love.graphics.setBlendMode("alpha")
+
   love.graphics.applyTransform(camera:transform())
+
+
 
   currentMap:draw()
 
@@ -116,7 +167,25 @@ function mod.draw()
   love.graphics.print(string.format("%.2f", (playerProgress or 0) * 100) .. "%", 10, 10)
 
   round:draw()
+
+  love.graphics.setCanvas()
+
+  if mod.isPaused then
+    drawShader(canvas)
+    love.graphics.setColor(0,0,0,1)
+    love.graphics.print("jogo pausado", love.graphics.getWidth()/2-30, love.graphics.getHeight()/2)
+    love.graphics.setColor(1,1,1,1)
+  else
+    love.graphics.setBlendMode("alpha", "premultiplied")
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.draw(canvas, 0,0)
+  end
 end
 
+function love.keypressed(key)
+  if key == "p" or key == "escape" then
+    mod.isPaused = not mod.isPaused
+  end
+end
 
 return mod
