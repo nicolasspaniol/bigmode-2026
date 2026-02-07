@@ -16,6 +16,7 @@ local mod = {}
 local font = love.graphics.newFont("assets/pixelated_simple.ttf")
 local countdown = 0
 local countdownTexture
+local countdownFinished = false
 
 mod.isPaused = false
 local canvas = love.graphics.newCanvas()
@@ -115,6 +116,14 @@ function mod.update(dt)
   if mod.isPaused then return end
 
   countdown = countdown + dt
+
+  if countdown > 3 and not countdownFinished then
+    countdownFinished = true
+    for i=1,#controllers do
+      controllers[i]:setActiveState(true)
+    end
+    playerController:setActiveState(true)
+  end
 
   world:update(dt)
   camera:update(dt)

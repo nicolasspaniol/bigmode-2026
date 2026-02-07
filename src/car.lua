@@ -61,7 +61,7 @@ function Car:draw(drawHitbox, lineThickness)
 
   local xDir = self:getLinearVelocity()
   local quad
-  if xDir > 0 then quad = self.rightQuad else quad = self.leftQuad end
+  if xDir >= 0 then quad = self.rightQuad else quad = self.leftQuad end
   local transform = love.math.newTransform(cx + self.radius/correctionFactor - w, cy + 0.7*self.radius - h, 0)
   love.graphics.draw(self.image, quad, transform)
 end

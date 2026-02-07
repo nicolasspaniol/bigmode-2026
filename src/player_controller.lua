@@ -14,7 +14,8 @@ function PlayerController:new(o)
   o.arrowTexture = love.graphics.newImage("assets/arrows.png")
   o.arrowCanvas = love.graphics.newCanvas(14, 30)
   o.strength = 0
-  o.percentage = 1
+  o.percentage = .999
+  o.active = false
 
   setmetatable(o, self)
   self.__index = self
@@ -23,6 +24,8 @@ end
 
 
 function PlayerController:update(dt)
+  if self.active == false then return end
+
   local mouseisDownNow = love.mouse.isDown(1) or love.keyboard.isDown(",")
 
   if mouseisDownNow ~= self.mouseIsDown then
