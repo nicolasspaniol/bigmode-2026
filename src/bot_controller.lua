@@ -75,20 +75,23 @@ local function decideBestDirection(self, fixtures, rayCount, direction)
   local currentHighestFactor = 0
   local startAngle = 0
 
-  if direction then
+
+ if direction then
     angleStep = 1*math.pi / rayCount
-    startAngle = math.acos(direction.x) - 0.5*math.pi
+    startAngle = direction:heading() - 0.5*math.pi
   end
+  print(1, startAngle, startAngle + 0.5*math.pi, startAngle + math.pi, direction)
   for i=1,rayCount do
     local currentAngle = startAngle + angleStep * (i - 1)
-    local rayVector = rayLength*vector(math.cos(currentAngle), math.sin(currentAngle))
+
+    local rayVector = rayLength*vector.fromAngle(currentAngle)
     local rayCastValues = castRay(self, fixtures, rayVector)
     if rayCastValues[3] >= currentHighestFactor then
       farthestRay = rayVector:clone()
       currentHighestFactor = rayCastValues[3]
     end
   end
-
+  --print(farthestRay, direction)
   return farthestRay:clone()
 end
 
@@ -101,7 +104,8 @@ function BotController:update(dt, fixtures, rayCount, direction)
   self.randomTimeNoise = 0.5 - math.random()
 
   local directionVector = decideBestDirection(self, fixtures, rayCount, direction)
-  self.lastDirection = directionVector
+  self.lastDirection = direction
+  --self.abababa = direction
 
   local randomStrength = math.random()
   self:moveCar(directionVector, randomStrength)
@@ -111,6 +115,9 @@ function BotController:draw()
   local cx, cy = self.car:getPosition()
   local ex, ey = (self.lastDirection or vector(0, 0)):unpack()
   love.graphics.line(cx, cy, cx + ex*30, cy + ey*30)
+  local angle = (self.lastDirection or vector(0, 0)):heading()
+  local a = vector.fromAngle(angle)
+  love.graphics.line(cx, cy, cx + a.x*30, cy + a.y*30)
 end
 
 return BotController
