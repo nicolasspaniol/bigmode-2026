@@ -84,8 +84,8 @@ function mod.load()
 
   cars[1] = Car:new(world, 600, 110, 1, nil, 0.4, nil, 0, "Red")
   cars[2] = Car:new(world, 700, 100, 1, nil, 0.4, nil, 1, "You")
-  cars[3] = Car:new(world, 800, 110, 1, nil, 0.4, nil, 2, "Green")
-  cars[4] = Car:new(world, 750, 110, 1, nil, 0.4, nil, 3, "Blue")
+  cars[3] = Car:new(world, 800, 110, 1, nil, 0.4, nil, 2, "Blue")
+  cars[4] = Car:new(world, 750, 110, 1, nil, 0.4, nil, 3, "Green")
   controllers[1]:setCar(cars[1])
   controllers[1]:setActiveState(true)
   controllers[2]:setCar(cars[3])
@@ -125,12 +125,6 @@ function mod.update(dt)
   camera:track(
     playerPosition + playerLinearVelocity / 2
   )
-
-  print("------------")
-  print(round:getScoreboard()[1].name)
-  print(round:getScoreboard()[2].name)
-  print(round:getScoreboard()[3].name)
-  print(round:getScoreboard()[4].name)
 end
 
 function mod.pause()
@@ -178,7 +172,9 @@ function mod.draw()
 
   -- currentMap:drawOverlay()
 
-  playerController:draw()
+  if not mod.isPaused then
+    playerController:draw()
+  end
 
   -- Daqui pra baixo é UI --------------------------
   love.graphics.reset()
@@ -191,6 +187,15 @@ function mod.draw()
   playerController:drawBar()
 
   round:draw()
+
+  local scoreboard =
+    "1 " .. round:getScoreboard()[1].name .. "\n" ..
+    "2 " .. round:getScoreboard()[2].name .. "\n" ..
+    "3 " .. round:getScoreboard()[3].name .. "\n" ..
+    "4 " .. round:getScoreboard()[4].name .. "\n"
+
+  local w, h = love.window.getMode()
+  love.graphics.print(scoreboard, w - 100, h + 50)
 
   love.graphics.setCanvas()
   love.graphics.setColor(1,1,1,1)
