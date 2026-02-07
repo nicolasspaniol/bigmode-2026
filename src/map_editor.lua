@@ -44,6 +44,12 @@ local tools = {
     end
   end,
   function()
+    currentToolName = "COLLISION 2"
+    return function(x, y)
+      replace("COLLISION2", x..","..y..",".."\n    ")
+    end
+  end,
+  function()
     currentToolName = "TRACK"
     return function(x, y)
       replace("TRACK", x..","..y..",".."\n      ")

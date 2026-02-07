@@ -53,7 +53,7 @@ end
 local currentMap
 local camera = Camera:new{zoom=1.2}
 local world = Physics.newWorld()
-local track, cars, line = {}, {}, {}
+local track, track2, cars = {}, {}, {}
 local controllers = {}
 local playerController
 local playerCar
@@ -76,12 +76,13 @@ function mod.load()
 
   camera:load()
 
-  track = Physics.pointsToBody(world, currentMap.collision)
+  track = Physics.pointsToBody(world, currentMap.collision[1])
+  track2 = Physics.pointsToBody(world, currentMap.collision[2])
 
-  cars[1] = Car:new(world, 400, 100, 1, nil, 0.4)
-  cars[2] = Car:new(world, 300, 100, 1, nil, 0.4)
-  cars[3] = Car:new(world, 400, 110, 1, nil, 0.4)
-  cars[4] = Car:new(world, 350, 100, 1, nil, 0.4)
+  cars[1] = Car:new(world, 800, 100, 1, nil, 0.4)
+  cars[2] = Car:new(world, 700, 100, 1, nil, 0.4)
+  cars[3] = Car:new(world, 800, 110, 1, nil, 0.4)
+  cars[4] = Car:new(world, 750, 100, 1, nil, 0.4)
   controllers[1]:setCar(cars[1])
   controllers[1]:setActiveState(true)
   controllers[2]:setCar(cars[3])
