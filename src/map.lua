@@ -27,7 +27,7 @@ end
 
 function Map:drawCollision()
   local l = #self.collision
-  if l >= 2 then
+  if l >= 4 then
     love.graphics.line(self.collision)
     -- Completa o polígono
     love.graphics.line(
