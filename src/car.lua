@@ -4,7 +4,7 @@ local Car = {}
 local correctionFactor = 0.7
 
 
-function Car:new(world, x, y, restitutionValue, mass, linearDumping, radius)
+function Car:new(world, x, y, restitutionValue, mass, linearDumping, radius, spriteIndex)
   restitutionValue = restitutionValue or 1
   mass = mass or 10
   linearDumping = linearDumping or 0.2
@@ -15,6 +15,8 @@ function Car:new(world, x, y, restitutionValue, mass, linearDumping, radius)
   self.__index = self
 
   object.image = love.graphics.newImage("assets/car.png")
+  object.leftQuad = love.graphics.newQuad(24, 24 * spriteIndex, 24, 24, 48, 96)
+  object.rightQuad = love.graphics.newQuad(0, 24 * spriteIndex, 24, 24, 48, 96)
   -- if radius == nil then
   --   w, h = object.image:getDimensions()
   --   radius = w/3
@@ -46,7 +48,7 @@ function Car:applyImpulse(x,y)
 end
 
 function Car:draw(drawHitbox, lineThickness)
-  local cx, cy = self.body:getX(), self.body:getY()*0.7
+  local cx, cy = self.body:getX() + 24, self.body:getY()*0.7 + 72
   local w, h = self.image:getDimensions()
   --local sx, sy = (self.radius)/w, (self.radius)/w
 
@@ -55,7 +57,12 @@ function Car:draw(drawHitbox, lineThickness)
     love.graphics.circle("line", self.body:getX(), self.body:getY(), self.shape:getRadius(), lineThickness or 20)
     love.graphics.scale(1, 1/0.7)
   end
-  love.graphics.draw(self.image, cx + self.radius/correctionFactor - w, cy + 0.7*self.radius - h, 0, sx, sy)
+
+  local xDir = self:getLinearVelocity()
+  local quad
+  if xDir > 0 then quad = self.rightQuad else quad = self.leftQuad end
+  local transform = love.math.newTransform(cx + self.radius/correctionFactor - w, cy + 0.7*self.radius - h, 0)
+  love.graphics.draw(self.image, quad, transform)
 end
 
 function Car:getPosition()
