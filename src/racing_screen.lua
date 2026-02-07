@@ -14,6 +14,8 @@ local util = require "src.util"
 local mod = {}
 
 local font = love.graphics.newFont("assets/pixelated_simple.ttf")
+local countdown = 0
+local countdownTexture
 
 mod.isPaused = false
 local canvas = love.graphics.newCanvas()
@@ -78,7 +80,6 @@ function mod.load()
 
   --love.mouse.setVisible(false)
 
-
   ices = {Ice:new(world, 800, 108)}
 
   track[1] = Physics.pointsToBody(world, currentMap.collision[1])
@@ -89,11 +90,8 @@ function mod.load()
   cars[3] = Car:new(world, 800, 110, 1, nil, 0.4, nil, 2, "Blue", {util.hexToRgb("#1831a7")})
   cars[4] = Car:new(world, 750, 110, 1, nil, 0.4, nil, 3, "Green", {util.hexToRgb("#005f41")})
   controllers[1]:setCar(cars[1])
-  controllers[1]:setActiveState(true)
   controllers[2]:setCar(cars[3])
   controllers[3]:setCar(cars[4])
-  controllers[2]:setActiveState(true)
-  controllers[3]:setActiveState(true)
 
   obstacles = {}
   for i=1,#currentMap.objects do
@@ -106,6 +104,8 @@ function mod.load()
   camera = Camera:new{zoom=1.2, startingPos=Vector(playerCar:getPosition())}
   camera:load()
 
+  countdownTexture = love.graphics.newImage("assets/countdown.png")
+
   for _, car in ipairs(cars) do
     round:registerCar(car)
   end
@@ -113,6 +113,8 @@ end
 
 function mod.update(dt)
   if mod.isPaused then return end
+
+  countdown = countdown + dt
 
   world:update(dt)
   camera:update(dt)
@@ -191,6 +193,15 @@ function mod.draw()
   round:draw()
 
   local w, h = love.window.getMode()
+
+  if countdown < 5 then
+    local sprite = math.floor(countdown)
+    local transform = love.math.newTransform(w / 2 - 40, h / 2 - 40, 0, 4, 4)
+    local quad = love.graphics.newQuad(sprite * 25, 0, 25, 25, countdownTexture)
+    love.graphics.setColor(1,1,1,math.min(4 - countdown, 1))
+    love.graphics.draw(countdownTexture, quad, transform)
+    love.graphics.setColor(1,1,1,1)
+  end
 
   love.graphics.print("Scoreboard:", w - 150, 10)
   for i, car in ipairs(round:getScoreboard()) do
