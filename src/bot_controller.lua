@@ -80,7 +80,7 @@ local function decideBestDirection(self, fixtures, rayCount, direction)
     angleStep = 1*math.pi / rayCount
     startAngle = direction:heading() - 0.5*math.pi
   end
-  print(1, startAngle, startAngle + 0.5*math.pi, startAngle + math.pi, direction)
+
   for i=1,rayCount do
     local currentAngle = startAngle + angleStep * (i - 1)
 

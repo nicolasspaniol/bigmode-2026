@@ -30,7 +30,6 @@ function Ice:new(world, x, y, w, h)
 end
 
 function Ice:manageCollision(firstFixture, secondFixture, collision)
-  print(firstFixture, secondFixture, collision)
   local carBody = {}
   if firstFixture == nil or firstFixture == self.fixture then
     carBody = secondFixture:getBody()

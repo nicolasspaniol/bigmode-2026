@@ -55,10 +55,10 @@ function Round:getScoreboard()
   local scoreboard = {}
   local indexScoreboard = {}
   local sort = function(a,b)
-    if self.registeredLaps[a] < self.registeredLaps[b] then
+    if self.registeredLaps[a] > self.registeredLaps[b] then
       return true
     elseif self.registeredLaps[a] == self.registeredLaps[b] then
-      return self.registeredProgress[a] < self.registeredProgress[b]
+      return self.registeredProgress[a] > self.registeredProgress[b]
     else
       return false
     end
@@ -76,8 +76,9 @@ function Round:getScoreboard()
   return scoreboard
 end
 
--- takes a car and update the table that registers
--- how many of the track milestones it reached
+-- takes a car and update the table that registers how many of the track milestones it reached.
+-- the milestones are like steps needed to be taken in order to increase the lap of the car
+-- when it reaches the goal line
 function Round:processMarks(i)
   local marks = self.reachedMarks[i]
   local progress = self.registeredProgress[i]
@@ -88,6 +89,7 @@ function Round:processMarks(i)
   end
 end
 
+-- update the current lap of the car
 function Round:updateCarLaps(i)
   local marks = self.reachedMarks[i]
   for j=1,#marks do
@@ -102,6 +104,7 @@ function Round:updateCarLaps(i)
   self.registeredLaps[i] = self.registeredLaps[i] + 1
 end
 
+-- update the progress of the car and calls other update functions for it
 function Round:updateProgress(i)
   local car, previousProgress = self.registeredCars[i], self.registeredProgress[i]
   local newProgress = self.track:computeProgress(Vector(car:getPosition()))
@@ -112,6 +115,7 @@ function Round:updateProgress(i)
   self.registeredProgress[i] = newProgress
 end
 
+-- updates the current lap the race is in, and handles
 function Round:update(dt)
   for i=1,#self.registeredCars do
     self:updateProgress(i)
