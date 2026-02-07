@@ -11,6 +11,9 @@ function PlayerController:new(o)
   o = o or {}
 
   o.mouseIsDown = false
+  o.arrowTexture = love.graphics.newImage("assets/arrows.png")
+  o.arrowCanvas = love.graphics.newCanvas(14, 30)
+  o.strength = 0
 
   setmetatable(o, self)
   self.__index = self
@@ -31,10 +34,8 @@ function PlayerController:update(dt)
       direction = direction / 5
 
       if direction:getmag() > 0 then
-        self:moveCar(
-          direction,
-          math.min(direction:getmag(), maxArrowLength) / maxArrowLength
-        )
+        local strength = math.min(direction:getmag() / maxArrowLength, 1)
+        self:moveCar(direction, strength)
       end
     end
 
@@ -50,7 +51,19 @@ function PlayerController:draw()
     local carPosition = Vector(self.car:getPosition())
     local endpoint = carPosition - direction
 
-    love.graphics.line(carPosition.x, carPosition.y, endpoint.x, endpoint.y)
+    local strength = math.min(direction:getmag() / maxArrowLength, 1)
+    local strengthLevel = math.floor(strength * 4.99999)
+
+    local quad = love.graphics.newQuad(strengthLevel * 14, 0, 14, 30, 70, 30)
+    local transform = love.math.newTransform(
+      carPosition.x, carPosition.y,
+      -direction:heading() - math.pi/2,
+      1, 1,
+      7, 45
+    )
+
+    -- love.graphics.line(carPosition.x, carPosition.y, endpoint.x, endpoint.y)
+    love.graphics.draw(self.arrowTexture, quad, transform)
   end
 end
 

@@ -22,7 +22,7 @@ local playerCar
 
 function mod.load()
   -- O 'require' precisa ser aqui pra textura n ficar borrada
-  currentMap = require "data.map_blue"
+  currentMap = require "data.map_ice"
   for i=1,3 do
     controllers[i] = BotController:new()
   end
@@ -95,16 +95,17 @@ function mod.draw()
   for _, controller in ipairs(controllers) do
     controller:draw()
   end
-  playerController:draw()
 
   currentMap:drawOverlay()
+
+  playerController:draw()
 
   -- Daqui pra baixo é UI --------------------------
   love.graphics.reset()
 
   -- só pra testar
-  local playerProgress = currentMap.track:computeProgress(Vector(playerCar:getPosition()))
-  love.graphics.print(string.format("%.2f", playerProgress * 100) .. "%", 10, 10)
+  -- local playerProgress = currentMap.track:computeProgress(Vector(playerCar:getPosition()))
+  -- love.graphics.print(string.format("%.2f", playerProgress * 100) .. "%", 10, 10)
 end
 
 
