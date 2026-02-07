@@ -4,10 +4,11 @@ local Car = {}
 local correctionFactor = 0.7
 
 
-function Car:new(world, x, y, restitutionValue, mass, linearDumping)--, radius)
+function Car:new(world, x, y, restitutionValue, mass, linearDumping, radius)
   restitutionValue = restitutionValue or 1
   mass = mass or 10
   linearDumping = linearDumping or 0.2
+  radius = radius or 8.4
 
   local object = {}
   setmetatable(object, self)
@@ -19,11 +20,14 @@ function Car:new(world, x, y, restitutionValue, mass, linearDumping)--, radius)
   --   radius = w/3
   -- end
 
-  local w, h = object.image:getDimensions()
-  radius = correctionFactor*math.min(w,h)/2
+  -- local w, h = object.image:getDimensions()
+  -- radius = correctionFactor*math.min(w,h)/2
 
   object.radius = radius
   object.body = love.physics.newBody(world, x, y/0.7, "dynamic")
+
+  print(radius)
+
   object.body:setMass(mass)
   object.body:setLinearDamping(linearDumping)
   object.shape = love.physics.newCircleShape(radius)

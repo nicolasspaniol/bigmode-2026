@@ -112,12 +112,12 @@ function BotController:update(dt, fixtures, rayCount, direction)
 end
 
 function BotController:draw()
-  local cx, cy = self.car:getPosition()
-  local ex, ey = (self.lastDirection or vector(0, 0)):unpack()
-  love.graphics.line(cx, cy, cx + ex*30, cy + ey*30)
-  local angle = (self.lastDirection or vector(0, 0)):heading()
-  local a = vector.fromAngle(angle)
-  love.graphics.line(cx, cy, cx + a.x*30, cy + a.y*30)
+  -- local cx, cy = self.car:getPosition()
+  -- local ex, ey = (self.lastDirection or vector(0, 0)):unpack()
+  -- love.graphics.line(cx, cy, cx + ex*30, cy + ey*30)
+  -- local angle = (self.lastDirection or vector(0, 0)):heading()
+  -- local a = vector.fromAngle(angle)
+  -- love.graphics.line(cx, cy, cx + a.x*30, cy + a.y*30)
 end
 
 return BotController
