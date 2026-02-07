@@ -10,6 +10,7 @@ return Map:new{
     Bumper:new{x=1020, y=136},
     Bumper:new{x=1092, y=144},
     Bumper:new{x=630, y=494},
+    Bumper:new{x=892, y=265},
     --OBJECTS--
   },
   collision = {

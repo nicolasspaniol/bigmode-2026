@@ -4,7 +4,7 @@ local Car = {}
 local correctionFactor = 0.7
 
 
-function Car:new(world, x, y, restitutionValue, mass, linearDumping, radius, spriteIndex)
+function Car:new(world, x, y, restitutionValue, mass, linearDumping, radius, spriteIndex, name)
   restitutionValue = restitutionValue or 1
   mass = mass or 10
   linearDumping = linearDumping or 0.2
@@ -14,6 +14,7 @@ function Car:new(world, x, y, restitutionValue, mass, linearDumping, radius, spr
   setmetatable(object, self)
   self.__index = self
 
+  object.name = name
   object.image = love.graphics.newImage("assets/car.png")
   object.leftQuad = love.graphics.newQuad(24, 24 * spriteIndex, 24, 24, 48, 96)
   object.rightQuad = love.graphics.newQuad(0, 24 * spriteIndex, 24, 24, 48, 96)

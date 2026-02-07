@@ -82,10 +82,10 @@ function mod.load()
   track[1] = Physics.pointsToBody(world, currentMap.collision[1])
   track[2] = Physics.pointsToBody(world, currentMap.collision[2])
 
-  cars[1] = Car:new(world, 600, 110, 1, nil, 0.4, nil, 1)
-  cars[2] = Car:new(world, 700, 100, 1, nil, 0.4, nil, 2)
-  cars[3] = Car:new(world, 800, 110, 1, nil, 0.4, nil, 3)
-  cars[4] = Car:new(world, 750, 110, 1, nil, 0.4, nil, 4)
+  cars[1] = Car:new(world, 600, 110, 1, nil, 0.4, nil, 0, "Red")
+  cars[2] = Car:new(world, 700, 100, 1, nil, 0.4, nil, 1, "You")
+  cars[3] = Car:new(world, 800, 110, 1, nil, 0.4, nil, 2, "Green")
+  cars[4] = Car:new(world, 750, 110, 1, nil, 0.4, nil, 3, "Blue")
   controllers[1]:setCar(cars[1])
   controllers[1]:setActiveState(true)
   controllers[2]:setCar(cars[3])
@@ -101,7 +101,9 @@ function mod.load()
   playerCar = cars[2]
   playerController = PlayerController:new{ car = playerCar }
 
-  round:registerCar(playerCar)
+  for _, car in ipairs(cars) do
+    round:registerCar(car)
+  end
 end
 
 function mod.update(dt)
@@ -123,6 +125,12 @@ function mod.update(dt)
   camera:track(
     playerPosition + playerLinearVelocity / 2
   )
+
+  print("------------")
+  print(round:getScoreboard()[1].name)
+  print(round:getScoreboard()[2].name)
+  print(round:getScoreboard()[3].name)
+  print(round:getScoreboard()[4].name)
 end
 
 function mod.pause()
