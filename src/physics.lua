@@ -29,6 +29,7 @@ end
 -- function that turns a series of vertices into a physical body
 -- table in {x1,y1,x2,y2,...} format
 mod.pointsToBody = function(world, pointsTable, ox, oy)
+  if #pointsTable < 3 then return end
   local unscaledPoints = {}
   for i=1,#pointsTable do
     unscaledPoints[i] = i % 2 == 0 and pointsTable[i]/0.7 or pointsTable[i]

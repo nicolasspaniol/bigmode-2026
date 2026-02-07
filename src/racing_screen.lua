@@ -5,6 +5,7 @@ local Physics = require "src.physics"
 local Bumper = require "src.bumper_physics"
 local BotController = require "src.bot_controller"
 local PlayerController = require "src.player_controller"
+local Round = require "src.round"
 
 -- Variáveis locais
 
@@ -17,6 +18,7 @@ local track, cars, line = {}, {}, {}
 local controllers = {}
 local playerController
 local playerCar
+local round
 
 -- Métodos
 
@@ -27,6 +29,8 @@ function mod.load()
     controllers[i] = BotController:new()
   end
 
+  round = Round:new(currentMap.track, nil)
+  print(round.registeredCars)
   -- table.insert(controllers, PlayerController:new())
 
   --love.mouse.setVisible(false)
@@ -41,7 +45,6 @@ function mod.load()
   cars[4] = Car:new(world, 350, 100, 1, nil, 0.4)
   controllers[1]:setCar(cars[1])
   controllers[1]:setActiveState(true)
-
   controllers[2]:setCar(cars[3])
   controllers[3]:setCar(cars[4])
   controllers[2]:setActiveState(true)
@@ -54,6 +57,8 @@ function mod.load()
 
   playerCar = cars[2]
   playerController = PlayerController:new{ car = playerCar }
+
+  round:registerCar(playerCar)
 end
 
 function mod.update(dt)
@@ -67,6 +72,9 @@ function mod.update(dt)
 
   local playerPosition = Vector(playerCar:getPosition())
   local playerLinearVelocity = Vector(playerCar:getLinearVelocity())
+
+  round:update(dt)
+
   camera:track(
     playerPosition + playerLinearVelocity / 2
   )
@@ -104,8 +112,10 @@ function mod.draw()
   love.graphics.reset()
 
   -- só pra testar
-  -- local playerProgress = currentMap.track:computeProgress(Vector(playerCar:getPosition()))
-  -- love.graphics.print(string.format("%.2f", playerProgress * 100) .. "%", 10, 10)
+  local playerProgress = currentMap.track:computeProgress(Vector(playerCar:getPosition()))
+  love.graphics.print(string.format("%.2f", (playerProgress or 0) * 100) .. "%", 10, 10)
+
+  round:draw()
 end
 
 
