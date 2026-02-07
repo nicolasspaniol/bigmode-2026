@@ -76,8 +76,8 @@ function mod.load()
 
   camera:load()
 
-  track = Physics.pointsToBody(world, currentMap.collision[1])
-  track2 = Physics.pointsToBody(world, currentMap.collision[2])
+  track[1] = Physics.pointsToBody(world, currentMap.collision[1])
+  track[2] = Physics.pointsToBody(world, currentMap.collision[2])
 
   cars[1] = Car:new(world, 800, 100, 1, nil, 0.4)
   cars[2] = Car:new(world, 700, 100, 1, nil, 0.4)
@@ -108,7 +108,7 @@ function mod.update(dt)
   camera:update(dt)
   for i=1,#controllers do
     local botProgress = currentMap.track:computeDirection(Vector(controllers[i]:getCar():getPosition()))
-    controllers[i]:update(dt, track.fixture, nil, botProgress)
+    controllers[i]:update(dt, {track[1].fixture, track[2].fixture}, nil, botProgress)
   end
   playerController:update(dt)
 

@@ -39,16 +39,6 @@ end
 -- towards the direction given by the vector, looking for contact
 -- with the fixture "main" body
 local function castRay(self, fixtures, rayVector)
-  local allChildEdges = {}
-  local childCount = 0
-  for i=1,#fixtures do
-    local thisTrackShape = fixtures[i]:getShape()
-    local thisChildCount = trackShape:getChildCount()
-    for j=1,thiChildCount do
-      allChildEdges[#allChildEdges + 1] = trackShape:getChildEdge(j)
-    end
-  end
-  childCount = #allChildEdges
 
   local cx, cy = self.car:getPosition()
 
@@ -56,11 +46,17 @@ local function castRay(self, fixtures, rayVector)
   local maxFactor = 20000
 
   local closestHit = {0, 0, 1e16}
-  for i=1,childCount do
-    local childEdge = allChildEdges[i]
-    local xn, yn, fraction = fixture:rayCast(cx, cy/0.7, ex, ey/0.7, maxFactor, i)
-    if fraction and fraction <= closestHit[3] then
-      closestHit = {xn, yn*0.7, fraction}
+
+  for j=1,#fixtures do
+    local fixture = fixtures[j]
+    local trackShape = fixture:getShape()
+    local childCount = trackShape:getChildCount()
+    for i=1,childCount do
+      local childEdge = trackShape:getChildEdge(i)
+      local xn, yn, fraction = fixture:rayCast(cx, cy/0.7, ex, ey/0.7, maxFactor, i)
+      if fraction and fraction <= closestHit[3] then
+        closestHit = {xn, yn*0.7, fraction}
+      end
     end
   end
 
