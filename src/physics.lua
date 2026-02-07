@@ -2,16 +2,26 @@ local mod = {}
 
 
 local function beginContact(firstFixture, secondFixture, collision)
-  local firstBody = firstFixture:getShape()
-  local tbl = {collision:getPositions()}
-  for i=1,#tbl do
-    tbl[i] = i % 2 == 0 and tbl[i]*0.7 or tbl[i]
+  if firstFixture:isSensor() then
+    local userData = (firstFixture:getBody()):getUserData()
+    if type(userData) == "function" then
+      userData(firstFixture, secondFixture, collision)
+    end
+  elseif secondFixture:isSensor() then
+    local userData = (secondFixture:getBody()):getUserData()
+    if type(userData) == "function" then
+      userData(firstFixture, secondFixture, collision)
+    end
   end
 end
 
-local function endContact(firstFixture, secondFixture, collision) end
+local function endContact(firstFixture, secondFixture, collision)
 
-local function preSolve(firstFixture, secondFixture, collision) end
+end
+
+local function preSolve(firstFixture, secondFixture, collision)
+
+end
 
 local function postSolve(firstFixture, secondFixture, collision, normalImpulse, tangentImpulse)
 end
@@ -28,7 +38,7 @@ end
 
 -- function that turns a series of vertices into a physical body
 -- table in {x1,y1,x2,y2,...} format
-mod.pointsToBody = function(world, pointsTable, ox, oy)
+mod.pointsToBody = function(world, pointsTable, ox, oy, isSensor)
   if #pointsTable < 3 then return end
   local unscaledPoints = {}
   for i=1,#pointsTable do
@@ -41,6 +51,10 @@ mod.pointsToBody = function(world, pointsTable, ox, oy)
     shape = love.physics.newChainShape(true, unscaledPoints)
   }
   object.fixture = love.physics.newFixture(object.body, object.shape)
+
+  if isSensor then
+    object.fixture:setSensor(true)
+  end
 
   object.draw = function(self)
     love.graphics.line(self.points)

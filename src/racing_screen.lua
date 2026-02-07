@@ -6,6 +6,7 @@ local Bumper = require "src.bumper_physics"
 local BotController = require "src.bot_controller"
 local PlayerController = require "src.player_controller"
 local Round = require "src.round"
+local Ice = require "src.ices"
 
 -- Variáveis locais
 
@@ -53,7 +54,7 @@ end
 local currentMap
 local camera = Camera:new{zoom=1.2}
 local world = Physics.newWorld()
-local track, track2, cars = {}, {}, {}
+local track, track2, cars, ices = {}, {}, {}, {}
 local controllers = {}
 local playerController
 local playerCar
@@ -74,6 +75,8 @@ function mod.load()
 
   --love.mouse.setVisible(false)
 
+
+  ices = {Ice:new(world, 800, 108)}
   camera:load()
 
   track[1] = Physics.pointsToBody(world, currentMap.collision[1])
@@ -144,6 +147,15 @@ function mod.draw()
     return Vector(a:getPosition()).y < Vector(b:getPosition()).y
   end)
 
+
+  for i=1,#ices do
+    ices[i]:draw()
+  end
+
+  for i=1,#cars do
+    cars[i]:draw()
+  end
+
   for i=1,#currentMap.objects do
     obstacles[i]:draw()
   end
@@ -173,6 +185,7 @@ function mod.draw()
   round:draw()
 
   love.graphics.setCanvas()
+  love.graphics.setColor(1,1,1,1)
 
   if mod.isPaused then
     drawShader(canvas)
