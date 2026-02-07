@@ -13,13 +13,41 @@ local util = require "src.util"
 
 local mod = {}
 
-local font = love.graphics.newFont("assets/pixelated_simple.ttf")
+
+
 local countdown = 0
 local countdownTexture
 local countdownFinished = false
 
+local MenuButton = {}
+MenuButton.x, MenuButton.y = love.graphics.getDimensions()
+MenuButton.x, MenuButton.y = MenuButton.x/2 - 25, MenuButton.y/2
+MenuButton.w, MenuButton.h = 50, 50
+MenuButton.action = function()
+  return "title"
+end
+
+
+function MenuButton:draw()
+  love.graphics.setColor(1,1,1,1)
+  print(self.w, self.h, self.x + self.w, self.y + self.h)
+  love.graphics.rectangle("fill",self.x,self.y,self.w, self.h)
+  --love.graphics.setColor(0,0,0,1)
+end
+
+function MenuButton:update()
+  if love.mouse.isDown(1) then
+    local cx, cy = love.mouse:getPosition()
+    if self.x > cx or self.x + self.w < cx or self.y > cy or self.y + self.h < cy then return end
+    return self.action()
+  end
+end
+
+
+local font = love.graphics.newFont("assets/pixelated_simple.ttf")
+local pausedLogo = love.graphics.newImage("/assets/paused.png")
 mod.isPaused = false
-local canvas = love.graphics.newCanvas()
+local canvas
 local shader = love.graphics.newShader[[
     extern vec2 direction;
     extern number radius;
@@ -59,7 +87,7 @@ end
 
 local currentMap
 local camera
-local world = Physics.newWorld()
+local world
 local track, track2, cars, ices = {}, {}, {}, {}
 local controllers = {}
 local playerController
@@ -69,6 +97,10 @@ local round
 -- Métodos
 
 function mod.load()
+  mod.isPaused = false
+  canvas  = love.graphics.newCanvas()
+  world = Physics.newWorld()
+
   -- O 'require' precisa ser aqui pra textura n ficar borrada
   currentMap = require "data.map_ice"
   for i=1,3 do
@@ -113,7 +145,7 @@ function mod.load()
 end
 
 function mod.update(dt)
-  if mod.isPaused then return end
+  if mod.isPaused then return MenuButton:update() end
 
   countdown = countdown + dt
 
@@ -224,15 +256,22 @@ function mod.draw()
 
   if mod.isPaused then
     drawShader(canvas)
-    love.graphics.setColor(0,0,0,1)
-    love.graphics.print("jogo pausado", love.graphics.getWidth()/2-30, love.graphics.getHeight()/2)
-    love.graphics.setColor(1,1,1,1)
+    -- love.graphics.setColor(0,0,0,1)
+    -- love.graphics.print("jogo pausado", love.graphics.getWidth()/2-30, love.graphics.getHeight()/2)
+    -- love.graphics.setColor(1,1,1,1)
+    local w, h = love.graphics.getDimensions()
+    local iw, ih = pausedLogo:getDimensions()
+    love.graphics.draw(pausedLogo, (w - iw)/2, (h - ih)/2-ih)
+    --love.graphics.rectangle("fill", w/2 - 25, h/2, 50, 50)
+    MenuButton:draw()
   else
     love.graphics.setBlendMode("alpha", "premultiplied")
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.draw(canvas, 0,0)
   end
 end
+
+
 
 function love.keypressed(key)
   if key == "p" or key == "escape" then

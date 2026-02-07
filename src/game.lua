@@ -2,8 +2,8 @@ local racingScreen = require "src.racing_screen"
 local titleScreen = require "src.title_screen"
 
 local screens  = {
-  title = titleScreen,
-  race = racingScreen
+  title = "src.title_screen",
+  race = "src.racing_screen"
 }
 
 local currentScreen = titleScreen
@@ -16,7 +16,9 @@ end
 function love.update(dt)
   newScreen = currentScreen.update(dt)
   if newScreen then
-    currentScreen = screens[newScreen]
+    package.loaded[screens[newScreen]] = nil
+    currentScreen = require(screens[newScreen])
+    love.graphics.setDefaultFilter("nearest", "nearest")
     currentScreen.load()
   end
 end
