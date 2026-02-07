@@ -27,7 +27,7 @@ local shader = love.graphics.newShader[[
     }]]
 function drawShader()
   love.graphics.setShader(shader)
-  shaderCanvas = love.graphics.newCanvas()
+  local shaderCanvas = love.graphics.newCanvas()
 
   love.graphics.setCanvas(shaderCanvas)
   local directions = {
