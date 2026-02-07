@@ -17,6 +17,7 @@ function Round:new(trackObject, endRoundCallback)
   return o
 end
 
+-- registers a car in the round, for it to keep track of its progress and laps
 function Round:registerCar(car)
   self.registeredCars[#self.registeredCars + 1] = car
 
@@ -28,17 +29,28 @@ function Round:registerCar(car)
   for i=1, #trackMilestones do
     self.reachedMarks[#self.reachedMarks][i] = false
   end
-  self.reachedMarks[#self.reachedMarks][0] = true
+  self.reachedMarks[#self.reachedMarks][0] = true -- important
 end
 
+-- gets the current lap of the race itself, that is, the max lap between all the cars
 function Round:getCurrentLap()
   return self.currentLap
 end
 
-function Round:getCarCurrentLap(index)
-  return self.registeredLaps[index]
+-- to get the current lap of one specific car in the race
+-- (as we're using == operator to compare tables, this might not work properly)
+function Round:getCarCurrentLap(car)
+  local carIndex
+  for i=1,#self.registeredCars do
+    if self.registeredCars[i] == car then
+      carIndex = i
+    end
+  end
+  return self.registeredLaps[carIndex]
 end
 
+-- gets a list of cars, sorted by the progress they made in the race, that is,
+-- the closest a car is to finish all the laps, the sooner it appears in the table
 function Round:getScoreboard()
   local scoreboard = {}
   local indexScoreboard = {}
@@ -64,6 +76,8 @@ function Round:getScoreboard()
   return scoreboard
 end
 
+-- takes a car and update the table that registers
+-- how many of the track milestones it reached
 function Round:processMarks(i)
   local marks = self.reachedMarks[i]
   local progress = self.registeredProgress[i]
