@@ -14,6 +14,7 @@ function Round:new(trackObject, endRoundCallback)
   o.reachedMarks = {} -- a table that tracks if the car is really going through all the track
   o.roundLaps = 3
   o.currentLap = 0
+  o.carCallback = nil
   return o
 end
 
@@ -47,6 +48,18 @@ function Round:getCarCurrentLap(car)
     end
   end
   return self.registeredLaps[carIndex]
+end
+
+-- fixes the endGameCallback function to be called
+-- just after a specific car reaches the last lap
+function Round:fixCallbackInCar(car)
+  local carIndex = 0
+  for i=1,#self.registeredCars do
+    if self.registeredCars[i] == car then
+      carIndex = i
+    end
+  end
+  self.carCallback = carIndex
 end
 
 -- gets a list of cars, sorted by the progress they made in the race, that is,
@@ -123,7 +136,11 @@ function Round:update(dt)
       self.currentLap = self.registeredLaps[i]
     end
   end
-  if self.currentLap == self.roundLaps then
+  if self.carCallback then
+    if self.registeredLaps[self.carCallback] == self.roundLaps then
+      self.endRoundCallback()
+    end
+  elseif not self.carCallback and self.currentLap == self.roundLaps then
     self.endRoundCallback()
   end
 end

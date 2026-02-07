@@ -8,41 +8,33 @@ local PlayerController = require "src.player_controller"
 local Round = require "src.round"
 local Ice = require "src.ices"
 local util = require "src.util"
+local Button = require "src.button"
 
 -- Variáveis locais
 
 local mod = {}
+mod.load = function() end
 
-
-
+local gameEnded = false
 local countdown = 0
 local countdownTexture
 local countdownFinished = false
 
-local MenuButton = {}
-MenuButton.x, MenuButton.y = love.graphics.getDimensions()
-MenuButton.x, MenuButton.y = MenuButton.x/2 - 25, MenuButton.y/2
-MenuButton.w, MenuButton.h = 50, 50
-MenuButton.action = function()
-  return "title"
+-- os botões
+local x, y = love.graphics.getDimensions()
+local MenuButton = Button:new(x/2-55, y/2-25, 50, 50, function() return "title" end)
+
+local action = function()
+  love.graphics.setDefaultFilter("nearest", "nearest")
+  countdown = 0
+  countdownFinished = false
+  gameEnded = false
+  mod.load()
 end
 
+local ReplayButton =  Button:new(x/2 + 3, y/2-25, 50, 50, action)
 
-function MenuButton:draw()
-  love.graphics.setColor(1,1,1,1)
-  print(self.w, self.h, self.x + self.w, self.y + self.h)
-  love.graphics.rectangle("fill",self.x,self.y,self.w, self.h)
-  --love.graphics.setColor(0,0,0,1)
-end
-
-function MenuButton:update()
-  if love.mouse.isDown(1) then
-    local cx, cy = love.mouse:getPosition()
-    if self.x > cx or self.x + self.w < cx or self.y > cy or self.y + self.h < cy then return end
-    return self.action()
-  end
-end
-
+local UnpauseButton = Button:new(x/2-25, y/2+30, 50, 50, function() return false end)
 
 local font = love.graphics.newFont("assets/pixelated_simple.ttf")
 local pausedLogo = love.graphics.newImage("/assets/paused.png")
@@ -96,6 +88,12 @@ local round
 
 -- Métodos
 
+local endingString = "The game is over, and the winner is..."
+local winner = ""
+local function endGamePopup()
+  gameEnded = true
+end
+
 function mod.load()
   mod.isPaused = false
   canvas  = love.graphics.newCanvas()
@@ -107,7 +105,11 @@ function mod.load()
     controllers[i] = BotController:new()
   end
 
-  round = Round:new(currentMap.track, nil)
+  local endGameCallback = function()
+    endGamePopup()
+  end
+
+  round = Round:new(currentMap.track, endGameCallback)
   print(round.registeredCars)
   -- table.insert(controllers, PlayerController:new())
 
@@ -142,10 +144,28 @@ function mod.load()
   for _, car in ipairs(cars) do
     round:registerCar(car)
   end
+
+  round:fixCallbackInCar(playerCar)
 end
 
 function mod.update(dt)
-  if mod.isPaused then return MenuButton:update() end
+  if mod.isPaused then
+    ReplayButton:update()
+    local a = UnpauseButton:update()
+    if a ~= nil then
+      mod.isPaused = a
+    end
+    return MenuButton:update()
+  elseif gameEnded then
+    local scoreboard = round:getScoreboard()
+    if scoreboard[1] == playerController:getCar() then
+      winner = "YOU!"
+    else
+      winner = "not you..."
+    end
+    ReplayButton:update()
+    return MenuButton:update()
+  end
 
   countdown = countdown + dt
 
@@ -264,6 +284,16 @@ function mod.draw()
     love.graphics.draw(pausedLogo, (w - iw)/2, (h - ih)/2-ih)
     --love.graphics.rectangle("fill", w/2 - 25, h/2, 50, 50)
     MenuButton:draw()
+    UnpauseButton:draw()
+    ReplayButton:draw()
+  elseif gameEnded then
+    drawShader(canvas)
+    local w, h = love.graphics.getDimensions()
+    local iw, ih = pausedLogo:getDimensions()
+    love.graphics.print(endingString, (w - 500)/2, (h - 2*ih)/2-ih)
+    love.graphics.print(winner, (w - iw)/2, (h - ih)/2-ih)
+    MenuButton:draw()
+    ReplayButton:draw()
   else
     love.graphics.setBlendMode("alpha", "premultiplied")
     love.graphics.setColor(1, 1, 1, 1)
