@@ -108,7 +108,7 @@ function BotController:update(dt, fixtures, rayCount, direction)
   --self.abababa = direction
 
   local randomStrength = math.random()
-  self:moveCar(directionVector, randomStrength)
+  self:moveCar(directionVector, randomStrength*0.6)
 end
 
 function BotController:draw()
