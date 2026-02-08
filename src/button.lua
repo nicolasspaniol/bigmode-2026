@@ -8,7 +8,7 @@ function Button:new(x, y, w, h, action, imagePath)
   o.w, o.h = w, h
   o.action = action
   if imagePath then
-    o.image = love.graphics.newImage(imagePathb)
+    o.image = love.graphics.newImage(imagePath)
   end
   return o
 end

@@ -13,7 +13,7 @@ return Map:new{
     Ice:new{x=266, y=219},
     Ice:new{x=226, y=844},
     Ice:new{x=902, y=551},
-    Ice:new{x=1170, y=449},
+    Ice:new{x=1140, y=449},
     --ICES--
   },
   objects = {
@@ -27,7 +27,7 @@ return Map:new{
     Bumper:new{x=434, y=424},
     Bumper:new{x=164, y=812},
     Bumper:new{x=416, y=95},
-    Bumper:new{x=418, y=119},
+    Bumper:new{x=418, y=129},
     --OBJECTS--
   },
   collision = {

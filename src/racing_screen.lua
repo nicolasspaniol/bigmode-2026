@@ -22,7 +22,7 @@ local countdownFinished = false
 
 -- os botões
 local x, y = love.graphics.getDimensions()
-local MenuButton = Button:new(x/2-55, y/2-25, 50, 50, function() return "title" end)
+local MenuButton = Button:new(x/2-55, y/2-25, 50, 50, function() return "title" end, "assets/home_button.png")
 
 local action = function()
   love.graphics.setDefaultFilter("nearest", "nearest")
@@ -32,9 +32,9 @@ local action = function()
   mod.load()
 end
 
-local ReplayButton =  Button:new(x/2 + 3, y/2-25, 50, 50, action)
+local ReplayButton =  Button:new(x/2 + 3, y/2-25, 50, 50, action, "assets/restart_button.png")
 
-local UnpauseButton = Button:new(x/2-25, y/2+30, 50, 50, function() return false end)
+local UnpauseButton = Button:new(x/2-25, y/2+30, 50, 50, function() return false end, "assets/play_button.png")
 
 local font = love.graphics.newFont("assets/pixelated_simple.ttf")
 local pausedLogo = love.graphics.newImage("/assets/paused.png")
