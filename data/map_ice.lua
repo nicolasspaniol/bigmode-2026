@@ -6,11 +6,27 @@ return Map:new{
   texture = love.graphics.newImage("assets/map_ice.png"),
   overlayTexture = love.graphics.newCanvas(1,1),
   clearColor = "#8b97b6",
+  ices = {
+    {x=800, y=108},
+    {x=448, y=113},
+    {x=266, y=219},
+    {x=226, y=844},
+    {x=902, y=551},
+    {x=1170, y=449},
+    --ICES--
+  },
   objects = {
     Bumper:new{x=1020, y=136},
     Bumper:new{x=1092, y=144},
     Bumper:new{x=630, y=494},
     Bumper:new{x=892, y=265},
+    Bumper:new{x=586, y=232},
+    Bumper:new{x=284, y=499},
+    Bumper:new{x=342, y=438},
+    Bumper:new{x=434, y=424},
+    Bumper:new{x=164, y=812},
+    Bumper:new{x=416, y=95},
+    Bumper:new{x=418, y=119},
     --OBJECTS--
   },
   collision = {

@@ -115,7 +115,16 @@ function mod.load()
 
   --love.mouse.setVisible(false)
 
-  ices = {Ice:new(world, 800, 108)}
+
+  for i=1,#currentMap.ices do
+    ices[#ices + 1] = Ice:new(world, currentMap.ices[i].x, currentMap.ices[i].y)
+  end
+  -- ices = {Ice:new(world, 800, 108),
+  --         Ice:new(world, 448, 113),
+  --         Ice:new(world, 266, 219),
+  --         Ice:new(world, 226, 844),
+  --         Ice:new(world, 902, 551)
+  -- }
 
   track[1] = Physics.pointsToBody(world, currentMap.collision[1])
   track[2] = Physics.pointsToBody(world, currentMap.collision[2])

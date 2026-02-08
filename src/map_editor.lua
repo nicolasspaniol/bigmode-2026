@@ -60,6 +60,12 @@ local tools = {
     return function(x, y)
       replace("OBJECTS", "Bumper:new{x="..x..", y="..y.."},".."\n    ")
     end
+  end,
+  function()
+    currentToolName = "ICES"
+    return function(x, y)
+      replace("ICES", "{x="..x..", y="..y.."},".."\n    ")
+    end
   end
 }
 
