@@ -6,6 +6,7 @@ function Ice:new(world, x, y, w, h)
   w = w or 5 -- 37
   h = h or 12 -- 16
 
+  -- local x, y = object.x, object.y
   o = {
     body = love.physics.newBody( world, x + 23, (y + 2)/0.7, "static" ),
     shape = love.physics.newRectangleShape(w, h)

@@ -64,7 +64,7 @@ local tools = {
   function()
     currentToolName = "ICES"
     return function(x, y)
-      replace("ICES", "{x="..x..", y="..y.."},".."\n    ")
+      replace("ICES", "Ice:new{x="..x..", y="..y.."},".."\n    ")
     end
   end
 }

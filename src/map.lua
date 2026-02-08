@@ -22,6 +22,9 @@ function Map:draw()
   for _, obj in ipairs(self.objects) do
     obj:draw()
   end
+  for _, obj in ipairs(self.ices) do
+    obj:draw()
+  end
 end
 
 
